@@ -1,10 +1,10 @@
-import { COLOR_EXTRA, ELECTRONICS, FILAMENT, LANDS, PARTS, PRINTED, SHOP, basePrice, chosenLand, colorExtra, guessLand, isExtra, loadColors, money as cash, partPrice, saveLand, terms } from './shop.js';
+import { COLOR_EXTRA, COUPONS, ELECTRONICS, FILAMENT, LANDS, PARTS, PRINTED, SHOP, basePrice, chosenLand, cleanCode, colorExtra, couponOff, findCoupon, guessLand, isExtra, loadColors, money as cash, partPrice, saveLand, terms } from './shop.js';
 const $ = q => document.querySelector(q), f = $('#f'), open = !!(SHOP.form || SHOP.email), colors = loadColors(); let quote = null;
 const sfx = name => dispatchEvent(new CustomEvent('sfx', { detail: name })); // played by sound.js
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
 if (!open) $('#state').textContent = 'Orders aren\'t open yet. You can still make a quotation and save it, but nothing is sent to anyone.';
 $('#send').hidden = !open;
-const ITEMS = PARTS.flatMap(g => g[2]), MAX = 20, tags = []; // tags: the price beside each part
+const ITEMS = PARTS.flatMap(g => g[2]), MAX = 20, tags = []; let coupon = null; // tags: the price beside each part
 // The country decides the currency, the prices and the delivery. It is the same everywhere on the page: the switch at the top and the address below
 let land = chosenLand() || guessLand(), FULL, EXTRA, PRICE, PACK; const guessed = !chosenLand() && !!land, money = n => cash(n, land);
 $('#country').append(...Object.keys(LANDS).map(c => new Option(c)));
@@ -33,7 +33,7 @@ for (const [title, about, list] of PARTS) {
 const whole = (v, low) => Math.min(MAX, Math.max(low, Math.floor(+v) || low)), count = id => whole($('#n-' + id).value, 0);
 const byParts = () => f.elements.mode.value === 'parts';
 // Coming back from the color picker keeps what was chosen
-try { const c = JSON.parse(sessionStorage.getItem('cart')); if (c) { f.elements.mode.value = c.mode === 'parts' ? 'parts' : 'package'; $('#qty').value = whole(c.qty, 1); for (const p of ITEMS) $('#n-' + p[0]).value = whole(c.n?.[p[0]], 0); } } catch { }
+let kept = ''; try { const c = JSON.parse(sessionStorage.getItem('cart')); if (c) { kept = typeof c.code === 'string' ? c.code : ''; f.elements.mode.value = c.mode === 'parts' ? 'parts' : 'package'; $('#qty').value = whole(c.qty, 1); for (const p of ITEMS) $('#n-' + p[0]).value = whole(c.n?.[p[0]], 0); } } catch { }
 PRINTED.forEach((p, i) => { const li = document.createElement('li'), d = document.createElement('i'); d.style.background = FILAMENT[colors[i]]; li.append(d, `${p[0]}: ${colors[i]}`); $('#dots').append(li); });
 
 // Colors that matter for what is chosen
@@ -45,23 +45,37 @@ function draw() {
     // One of everything is the full package, so it gets the package price
     const sets = Math.min(...ITEMS.map(p => count(p[0]))); if (sets) { const off = sets * (FULL - PRICE); rows.push([`${sets} x full package discount`, '\u2212' + money(off)]); sum -= off; }
   } else { const n = whole($('#qty').value, 1); rows.push([`${n} x full package, normal price`, money(n * FULL)], ...(EXTRA ? [[`Color parts, ${COLOR_EXTRA * 100}% extra`, money(n * EXTRA)]] : []), ['Package discount', '\u2212' + money(n * (FULL - PRICE))]); sum = n * PACK; }
-  const none = !rows.length, t = terms(land), ship = none ? 0 : !land || t.delivery == null ? null : sum >= t.freeFrom ? 0 : t.delivery;
+  const full = sum; if (coupon && sum) { const off = couponOff(coupon, sum, land); rows.push([`Coupon ${coupon.code}${Array.isArray(coupon.off) ? '' : `, ${+(coupon.off * 100).toFixed(1)}% off`}`, '\u2212' + money(off)]); sum -= off; $('#codesaid').textContent = `Applied: ${money(off)} off.`; } else if (coupon) $('#codesaid').textContent = 'Applied. The discount shows when you choose something.';
+  const none = !rows.length, t = terms(land), ship = none ? 0 : !land || t.delivery == null ? null  : full >= t.freeFrom ? 0 : t.delivery;
   if (none) rows.push(['Nothing chosen yet', money(0)]);
   if (!none) rows.push(['Delivery', ship === 0 ? 'Free' : land ? money(ship) : 'Choose your country']); rows.push([ship == null ? 'Total without delivery' : 'Total', money(sum + (ship ?? 0))]);
   const before = new Map([...$('#rows').rows].map(r => [r.cells[0].textContent, r.cells[1].textContent]));
   $('#rows').replaceChildren(...rows.map(([a, b], i) => { const r = document.createElement('tr'), old = before.get(a); if (i === rows.length - 1) r.className = 'sum' + (old != null && old !== b ? ' bump' : ''); else if (old == null && before.size) r.className = 'new'; r.append(el('td', a), el('td', b)); return r; }));
   // Say so when the whole package costs less than the parts chosen
-  const dear = parts && sum > PACK && ITEMS.some(p => !count(p[0])); $('#tip').hidden = !dear; $('#tip').textContent = dear ? `The full package has every part and costs less: ${money(PACK)}.` : '';
+  const dear = parts && full > PACK && ITEMS.some(p => !count(p[0])); $('#tip').hidden = !dear; $('#tip').textContent = dear ? `The full package has every part and costs less: ${money(PACK)}.` : '';
   $('#parts').hidden = !parts; $('#many').hidden = parts; $('#qty').disabled = parts; const used = tints(); $('#tint').hidden = !used.length; [...$('#dots').children].forEach((li, i) => li.hidden = !used.includes(i));
   const first = $('#n-' + ITEMS[0][0]); first.setCustomValidity(parts && !ITEMS.some(p => count(p[0])) ? 'Choose at least one part.' : '');
-  try { sessionStorage.setItem('cart', JSON.stringify({ mode: f.elements.mode.value, qty: $('#qty').value, n: Object.fromEntries(ITEMS.map(p => [p[0], count(p[0])])) })); } catch { }
+  try { sessionStorage.setItem('cart', JSON.stringify({ mode: f.elements.mode.value, code: coupon?.code, qty: $('#qty').value, n: Object.fromEntries(ITEMS.map(p => [p[0], count(p[0])])) })); } catch { }
   return rows;
 }
 draw();
 // A quotation that no longer matches the form must not be sent
 const changed = f.oninput = () => { draw(); if (quote) { quote = null; $('#acts').hidden = true; $('#who').replaceChildren(); $('#meta').textContent = 'You changed something. Press "Make my quotation" again.'; $('#said').textContent = ''; } };
-f.onsubmit = e => {
-  e.preventDefault(); const d = Object.fromEntries(new FormData(f)); for (const k in d) d[k] = d[k].trim();
+// Coupon code. One code for an order
+const codeBox = $('#code'), use = $('#use'), tell = (text, bad) => { const p = $('#codesaid'); p.textContent = text; p.classList.toggle('bad', !!bad); codeBox.setAttribute('aria-invalid', !!bad); };
+const setCoupon = c => { coupon = c; codeBox.readOnly = !!c; use.textContent = c ? 'Remove' : 'Apply'; changed(); };
+async function apply() { // true when the box is empty or its code counts
+  if (coupon || !cleanCode(codeBox.value)) { if (!coupon) tell(''); return true; }
+  const c = await findCoupon(codeBox.value); if (c.bad) { tell(c.bad, true); return false; }
+  codeBox.value = c.code; tell(''); setCoupon(c); return true;
+}
+$('#coupon').hidden = !Object.keys(COUPONS).length;
+use.onclick = async () => { if (coupon) { codeBox.value = ''; setCoupon(null); tell(''); codeBox.focus(); } else if (!cleanCode(codeBox.value)) { tell('Type your code first.', true); codeBox.focus(); } else await apply(); };
+codeBox.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!coupon) use.click(); } };
+codeBox.addEventListener('input', () => tell(''));
+if (kept && !$('#coupon').hidden) { codeBox.value = kept; apply(); } else codeBox.value = '';
+f.onsubmit = async e => {
+  e.preventDefault(); if (!$('#coupon').hidden && !await apply()) { codeBox.focus(); return; } const d = Object.fromEntries(new FormData(f)); for (const k in d) d[k] = d[k].trim();
   const now = new Date(), day = t => t.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }), end = new Date(now); end.setDate(end.getDate() + SHOP.validDays);
   const p2 = x => String(x).padStart(2, '0'), id = `2mi-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4, '0').toUpperCase()}`;
   const who = [['Name', d.name], ['Phone', d.phone], ['Email', d.email], ['Address', [d.address, [d.city, d.state, d.postcode].filter(Boolean).join(', '), d.country].join('\n')], ...(tints().length ? [['Colors', tints().map(i => `${PRINTED[i][0]}: ${colors[i]}`).join('\n')]] : []), ...(d.note ? [['Note', d.note]] : [])], rows = draw();

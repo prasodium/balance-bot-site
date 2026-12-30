@@ -18,6 +18,21 @@ export const SHOP = {
   email: '',           // opens the buyer's mail app with everything filled in. Everyone can see this address
 };
 
+// Coupon codes. The box on the buying page shows only while there is at least one here.
+// Everyone can read this file, so a code is stored scrambled (SHA-256 of the code in capitals, no spaces). README.md says how to make one
+// off: .1 = 10% off, or [rupees, taka] for a fixed amount off the order, in the same order as LANDS. until: the last day it works, '2027-01-31'. Leave it out for no end
+// The discount is on what is bought, not on delivery
+export const COUPONS = {};
+const day = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const cleanCode = t => t.replace(/\s/g, '').toUpperCase();
+// Gives { code, off }, or { bad: why }
+export async function findCoupon(text) {
+  const code = cleanCode(text), hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (!Object.hasOwn(COUPONS, hash)) return { bad: 'We don\'t know this code. Check the spelling, or leave the box empty.' };
+  const c = COUPONS[hash]; return c.until && day(new Date()) > c.until ? { bad: 'This code has ended.' } : { code, off: c.off };
+}
+export const couponOff = (c, sum, land) => Math.min(sum, Array.isArray(c.off) ? c.off[Object.keys(LANDS).indexOf(at(land))] : Math.round(sum * c.off));
+
 // What people can buy. One of everything adds up to the normal price, 5499 rupees or 7899 taka.
 // [id, name, [price in India, price in Bangladesh], what's in it, color: number of the part in PRINTED below]
 export const PARTS = [
