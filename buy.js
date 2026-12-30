@@ -1,5 +1,6 @@
 import { ELECTRONICS, FILAMENT, PARTS, PRINTED, SHOP, colorExtra, isExtra, loadColors, money, partPrice } from './shop.js';
 const $ = q => document.querySelector(q), f = $('#f'), open = !!(SHOP.form || SHOP.email), colors = loadColors(); let quote = null;
+const sfx = name => dispatchEvent(new CustomEvent('sfx', { detail: name })); // played by sound.js
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
 if (!open) $('#state').textContent = 'Orders aren\'t open yet. You can still make a quotation and save it, but nothing is sent to anyone.';
 $('#send').hidden = !open;
@@ -60,15 +61,15 @@ f.onsubmit = e => {
   const who = [['Name', d.name], ['Phone', d.phone], ['Email', d.email], ['Address', [d.address, [d.city, d.state, d.postcode].filter(Boolean).join(', '), d.country].join('\n')], ...(tints().length ? [['Colors', tints().map(i => `${PRINTED[i][0]}: ${colors[i]}`).join('\n')]] : []), ...(d.note ? [['Note', d.note]] : [])], rows = draw();
   $('#meta').textContent = `${id}, made ${day(now)}, counts until ${day(end)}.`; $('#who').replaceChildren(...who.flatMap(([a, b]) => [el('dt', a), el('dd', b)])); $('#acts').hidden = false; $('#said').textContent = '';
   quote = { id, email: d.email, text: [`Quotation ${id}`, `Made ${day(now)}, counts until ${day(end)}`, '', ...rows.map(r => r.join(': ')), '', ...who.map(([a, b]) => `${a}:${b.includes('\n') ? '\n' : ' '}${b}`)].join('\n') };
-  $('#sheet').focus({ preventScroll: true }); $('#sheet').scrollIntoView({ block: innerWidth > 900 ? 'nearest' : 'start' });
+  sfx('ready'); $('#sheet').focus({ preventScroll: true }); $('#sheet').scrollIntoView({ block: innerWidth > 900 ? 'nearest' : 'start' });
 };
 $('#save').onclick = () => print();
 $('#send').onclick = async () => {
   if (!quote) return; const said = $('#said'), b = $('#send');
   if (!SHOP.form) { location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent('Balance bot, quotation ' + quote.id)}&body=${encodeURIComponent(quote.text.replace(/\n/g, '\r\n'))}`; said.textContent = 'Your mail app should open with everything filled in. Press send there.'; return; }
   b.disabled = true; said.textContent = 'Sending';
-  try { const r = await fetch(SHOP.form, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ subject: 'Balance bot, quotation ' + quote.id, email: quote.email, message: quote.text }) }); if (!r.ok) throw r.status; said.textContent = 'Sent. The seller has your details and your quotation.'; said.classList.add('sent'); }
-  catch { b.disabled = false; said.textContent = 'It didn\'t go through. Try again, or save the quotation as a PDF.'; }
+  try { const r = await fetch(SHOP.form, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ subject: 'Balance bot, quotation ' + quote.id, email: quote.email, message: quote.text }) }); if (!r.ok) throw r.status; said.textContent = 'Sent. The seller has your details and your quotation.'; said.classList.add('sent'); sfx('sent'); }
+  catch { sfx('error'); b.disabled = false; said.textContent = 'It didn\'t go through. Try again, or save the quotation as a PDF.'; }
 };
 // Colors changed on the other page, and the back button brought this one back as it was
 onpageshow = e => { if (e.persisted && loadColors().join() !== colors.join()) location.reload(); };

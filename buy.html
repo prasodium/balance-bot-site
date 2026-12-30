@@ -25,7 +25,7 @@
     <details><summary>What's in the electronics set</summary><ul id="elec"></ul></details>
     <div id="tint"><b>Her colors</b><ul class="dots" id="dots"></ul><p class="small" style="margin:8px 0 0"><a href="index.html#colors">Change her colors</a>. Black and white are the base version. Each printed part in another color costs 25% more.</p></div>
     <h2>Your details</h2>
-    <label>Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="20" pattern="[0-9+ ()\-]+" title="Digits, spaces and + only"></label>
+    <label>Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="20" pattern="[0-9+ \(\)\-]+" title="Digits, spaces and + only"></label>
     <label>Name<input id="name" name="name" autocomplete="name" required maxlength="80"></label>
     <label>Email<input id="mail" name="email" type="email" autocomplete="email" required maxlength="120"></label>
     <label>Address<textarea id="street" name="address" autocomplete="street-address" required maxlength="300"></textarea></label>
@@ -50,6 +50,7 @@
 </main>
 <footer class="band black"><p>Balance bot</p><p><a href="index.html">Meet her</a> <a href="https://github.com/prasodium/balance-bot">Robot files</a></p></footer>
 <script type="module" src="motion.js"></script>
+<script type="module" src="sound.js"></script>
 <script type="module" src="buy.js"></script>
 </body>
 </html>

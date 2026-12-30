@@ -5,6 +5,7 @@ import { FILAMENT, PRINTED, SHOP, colorExtra, loadColors, money, saveColors } fr
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+const sfx = name => dispatchEvent(new CustomEvent('sfx', { detail: name })); // played by sound.js
 
 // ---------- What happens while you scroll ----------
 // Each part moves [right, forward, up] in mm, during step n of the scroll
@@ -166,7 +167,7 @@ async function start() {
     }
     $('#paint').append(f); return f;
   });
-  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); if (ready) hopNow(); rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); $('#tag').textContent = `Full package in these colors: ${money(SHOP.price + colorExtra(coat))}`; }
+  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); if (ready) { hopNow(); sfx('hop'); } rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); $('#tag').textContent = `Full package in these colors: ${money(SHOP.price + colorExtra(coat))}`; }
   let ready = false; coat.forEach((c, k) => paint(k, c)); ready = true;
   $('#mix').onclick = () => { const n = Object.keys(FILAMENT); coat.forEach((_, k) => paint(k, n[Math.floor(Math.random() * n.length)])); }; $('#classic').onclick = () => PRINTED.forEach((p, k) => paint(k, p[2]));
 
@@ -176,7 +177,7 @@ async function start() {
   grab.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.far += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; look.yaw -= dx * .45; if (e.pointerType === 'mouse') look.pitch = clamp(look.pitch + dy * .35, -30, 80); };
   grab.onpointercancel = () => drag = null;
   grab.onpointerup = e => {
-    if (drag && drag.far < 8) { ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const hit = ray.intersectObjects(Object.values(parts).filter(p => p.g.visible).map(p => p.mesh), false)[0]; if (grab.id !== 'grab') { const k = hit ? PRINTED.findIndex(p => p[1].includes(hit.object.userData.id)) : -1; if (k >= 0) { const n = Object.keys(FILAMENT); paint(k, n[(n.indexOf(coat[k]) + 1) % n.length]); } } else if (hit) { let i = partOf(hit.object.userData.id); if (i < 0) i = PARTS.length - 1; if (i !== look.pick) pick(i); const b = list.children[i]; list.scrollTo({ top: b.offsetTop - list.offsetTop - 60, left: b.offsetLeft - list.offsetLeft - 20 }); } else if (look.pick != null) pick(look.pick); }
+    if (drag && drag.far < 8) { ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const hit = ray.intersectObjects(Object.values(parts).filter(p => p.g.visible).map(p => p.mesh), false)[0]; if (grab.id !== 'grab') { const k = hit ? PRINTED.findIndex(p => p[1].includes(hit.object.userData.id)) : -1; if (k >= 0) { const n = Object.keys(FILAMENT); paint(k, n[(n.indexOf(coat[k]) + 1) % n.length]); } } else if (hit) { let i = partOf(hit.object.userData.id); if (i < 0) i = PARTS.length - 1; sfx('click'); if (i !== look.pick) pick(i); const b = list.children[i]; list.scrollTo({ top: b.offsetTop - list.offsetTop - 60, left: b.offsetLeft - list.offsetLeft - 20 }); } else if (look.pick != null) pick(look.pick); }
     drag = null;
   };
   grab.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (d) { e.preventDefault(); look.yaw += d[0]; look.pitch = clamp(look.pitch + d[1], -30, 80); } };
@@ -221,7 +222,7 @@ async function start() {
     if (!jump) return 0; const t = jump.t; if (!jump.drop) { if (t > .55) { jump = null; return 0; } return t < .36 ? 16 * Math.sin(Math.PI * t / .36) : 4 * Math.sin(Math.PI * (t - .36) / .19); }
     if (t < .5) return 170 * (1 - (t / .5) ** 2); if (t < .82) return 26 * Math.sin(Math.PI * (t - .5) / .32); if (t < 1) return 6 * Math.sin(Math.PI * (t - .82) / .18); if (t > 2) jump = null; return 0;
   };
-  let last = performance.now(), left = 0, clock = 0, st = null, was = '';
+  let last = performance.now(), left = 0, clock = 0, heard = null, st = null, was = '';
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now; const zone = where(); if (!zone) { if (was) { label([], 0); was = ''; } return; }
     const mode = zone.dataset.mode; clock += dt; let t = 0, back = 0, casters = false, tip = 0, roll = 0, floorA = 1, set = [], alpha = 0, screenT = 0;
@@ -233,7 +234,7 @@ async function start() {
       const goal = mode === 'hero' ? 0 : step(); st = st == null || still.matches || Math.abs(goal - st) > 2 ? goal : mix(st, goal, 1 - Math.exp(-dt * 9)); if (Math.abs(st - goal) < .0005) st = goal; t = st;
       back = ease((t - 7.1) / .8); const sway = still.matches || t > .6 ? 0 : (1 - ease(t / .5)) * (mode === 'hero' ? 1 : .6); tip = sway * (Math.sin(clock * 1.7) * .028 + Math.sin(clock * 2.9 + 1) * .012); roll = sway * Math.sin(clock * 1.7 - .5) * 5; screenT = tip;
       const i = Math.min(Math.floor(t), VIEWS.length - 2), f = ease(t - i), A = VIEWS[i], B = VIEWS[i + 1], c = A.map((a, k) => mix(a, B[k], f)); if (narrow) c[2] *= 1 + .12 * clamp(t) + .22 * ease((t - 4) / .8) * (1 - ease((t - 6) / .8)); const near0 = 1 - clamp(t * 2); c[0] -= eye.x * 12 * near0; c[1] += eye.y * 5 * near0; aim(...c, sx, sy);
-      casters = t > 4.15 && back < .6; floorA = 1 - ease((t - 4.05) / .25) + back; const near = Math.round(t); set = LABELS[near] || []; alpha = clamp(1 - Math.abs(t - near) * 3.2 + .35);
+      casters = t > 4.15 && back < .6; floorA = 1 - ease((t - 4.05) / .25) + back; const near = Math.round(t); if (near !== heard) { if (heard != null && mode === 'apart') sfx('part'); heard = near; } set = LABELS[near] || []; alpha = clamp(1 - Math.abs(t - near) * 3.2 + .35);
       if (mode === 'hero') alpha = 0;
     } else if (mode === 'balance') {
       left += dt; while (left > 1 / 480) { tick(1 / 480); left -= 1 / 480; } tip = bot.th; roll = bot.x * 1000; aim(62, 10, 490, 58, roll * .85, sx, sy); screenT = tip;

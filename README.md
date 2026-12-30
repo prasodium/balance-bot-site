@@ -26,6 +26,7 @@ Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, b
 | `buy.html`, `buy.js` | The buying page and its quotation |
 | `shop.js` | Colors, price and where orders go |
 | `style.css` | The look |
+| `sound.js` | Sound effects made in the browser, and the button that switches them off |
 | `motion.js` | Movement on both pages. Off for people who ask for less motion |
 | `main.js` | The 3D view, the scroll animation, the push demo and the parts list |
 | `assets/model/` | The robot's 63 parts, from the real 3D design |
