@@ -7,7 +7,9 @@ $('#send').hidden = !open;
 if (SHOP.form) $('#privacy').textContent = `Your details stay in this browser until you press Send. Then they go to the seller through a form service, ${new URL(SHOP.form).hostname}. This page takes no payment.`;
 const ITEMS = PARTS.flatMap(g => g[2]), FULL = ITEMS.reduce((a, p) => a + p[2], 0), MAX = 20;
 $('#now').textContent = money(SHOP.price); $('#was').textContent = money(FULL); $('#was').setAttribute('aria-label', `Normal price ${money(FULL)}`);
-if (SHOP.delivery) $('#ship').textContent = `Delivery is free from ${money(SHOP.freeFrom)}. Below that it costs ${money(SHOP.delivery)}.`;
+$('#country').append(...SHOP.countries.map(c => new Option(c)));
+$('#ship').textContent = `Sold only in ${SHOP.countries.join(' and ')}.`;
+if (SHOP.delivery) $('#ship').textContent += ` Delivery is free from ${money(SHOP.freeFrom)}. Below that it costs ${money(SHOP.delivery)}.`;
 $('#elec').append(...ELECTRONICS.map(t => el('li', t))); $('#not').append(...NOT_INCLUDED.map(t => el('li', t)));
 for (const [title, about, list] of PARTS) {
   const g = document.createElement('fieldset'); g.append(el('legend', title), Object.assign(el('p', about), { className: 'small' }));

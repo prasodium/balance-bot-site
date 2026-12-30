@@ -4,6 +4,7 @@ export const FILAMENT = { White: '#f6f6f3', Black: '#2b2c2e', Pink: '#e8437f', B
 
 export const SHOP = {
   price: 4899,         // the full package. The normal price is all the parts below added up
+  countries: ['India', 'Bangladesh'],   // where you sell
   delivery: 150,       // for one order. 0 = always free, null = "to be confirmed"
   freeFrom: 2500,      // delivery is free when the parts cost this much or more, after any discount
   currency: 'INR',
