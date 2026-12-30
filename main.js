@@ -163,6 +163,10 @@ async function start() {
   $('#open').oninput = e => { look.goal = e.target.value / 100; sfx('slide:' + e.target.value); }; $('#cast').onchange = () => { drawn = ''; };
   // Colors: each printed part gets a material of its own
   const coat = loadColors(), skins = PRINTED.map(p => { const m = new THREE.MeshStandardMaterial({ roughness: .52, metalness: .04, side: THREE.DoubleSide }); p[1].forEach(id => parts[id].mesh.material = parts[id].base = m); return m; });
+  // Her name on the frame's back is black, or white on a black frame
+  const tone = parts.body.mesh.geometry.attributes.color, name = []; for (let i = 0; i < tone.count; i++) if (tone.getX(i) < .2) name.push(i);
+  tone.array.fill(1); parts.keel.mesh.geometry.attributes.color.array.fill(1); skins[0].vertexColors = true;
+  const ink = c => { const a = new THREE.Color(FILAMENT[c === 'Black' ? 'White' : 'Black']), b = new THREE.Color(FILAMENT[c]); for (const i of name) tone.setXYZ(i, a.r / b.r, a.g / b.g, a.b / b.b); tone.needsUpdate = true; };
   const rows = PRINTED.map(([name], k) => {
     const f = document.createElement('fieldset'), l = document.createElement('legend'), d = document.createElement('div'); l.textContent = name; f.append(l, d);
     for (const n of Object.keys(FILAMENT)) {
@@ -172,7 +176,7 @@ async function start() {
     }
     $('#paint').append(f); return f;
   });
-  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); if (ready) { hopNow(); sfx('hop:' + Object.keys(FILAMENT).indexOf(c)); } rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); tag(); }
+  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); if (!k) ink(c); if (ready) { hopNow(); sfx('hop:' + Object.keys(FILAMENT).indexOf(c)); } rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); tag(); }
   function tag() { const l = chosenLand() || guessLand(); $('#tag').textContent = `Full package in these colors: ${money(terms(l).price + colorExtra(coat, l), l)}`; }
   addEventListener('pageshow', e => { if (e.persisted) tag(); }); // the country may have been changed on the buying page
   let ready = false; coat.forEach((c, k) => paint(k, c)); ready = true;
