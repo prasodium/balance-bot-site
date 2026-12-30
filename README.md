@@ -51,3 +51,7 @@ Everything about selling is in `shop.js`: the filament colors, the price, the de
 While both are empty, `buy.html` says that orders aren't open. No payment is taken anywhere on the site.
 
 The robot is a draft that nobody has built yet, and `buy.html` says so. Keep that note until she has been tested.
+
+## License
+
+Open source under the [MIT license](LICENSE). three.js and the typefaces in `assets/vendor/` and `assets/fonts/` are by their own authors, and their licenses are next to them.
