@@ -23,6 +23,8 @@ Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, b
 | Path | What it is |
 |---|---|
 | `index.html` | The words and sections |
+| `buy.html`, `buy.js` | The buying page and its quotation |
+| `shop.js` | Colors, price and where orders go |
 | `style.css` | The look |
 | `main.js` | The 3D view, the scroll animation, the push demo and the parts list |
 | `assets/model/` | The robot's 63 parts, from the real 3D design |
@@ -30,5 +32,14 @@ Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, b
 | `tools/export_model.py` | Turns a part export of the 3D design into `assets/model/` |
 
 In `main.js`, `MOVES` says how far each part travels and in which step, and `VIEWS` holds the camera for each step.
+
+## Colors, price and orders
+
+Everything about selling is in `shop.js`: the filament colors, the price, the delivery cost, and how a quotation reaches you.
+
+- `form`: the address of a form service that sends you mail. Your own email address stays hidden.
+- `email`: opens the buyer's own mail app with the quotation filled in. Everyone can see this address.
+
+While both are empty, `buy.html` says that orders aren't open. No payment is taken anywhere on the site.
 
 The robot is a draft that nobody has built yet, and the page says so. Keep that note until she has been tested.

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './assets/vendor/RoomEnvironment.js';
+import { FILAMENT, PRINTED, loadColors, saveColors } from './shop.js';
 
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -80,7 +81,7 @@ const PARTS = [
 const canvas = $('#stage'), svg = $('#lines'), tags = $('#labels'), load = $('#load');
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { }
 if (!renderer) flat(); else start().catch(e => { console.error(e); flat(); });
-function flat() { load.innerHTML = 'The 3D view can\'t run in this browser, so here is a picture. <img src="assets/robot.png" alt="The robot: white face, black glasses with blue eyes, bow, two black wheels" style="width:100%;border-radius:18px;margin-top:10px">'; canvas.remove(); svg.remove(); tags.remove(); $('#balance').remove(); $('#look').remove(); }
+function flat() { load.innerHTML = 'The 3D view can\'t run in this browser, so here is a picture. <img src="assets/robot.png" alt="The robot: white face, black glasses with blue eyes, bow, two black wheels" style="width:100%;border-radius:18px;margin-top:10px">'; canvas.remove(); svg.remove(); tags.remove(); $('#balance').remove(); $('#look').remove(); $('#colors').remove(); }
 
 async function start() {
   const [info, bin] = await Promise.all([fetch('assets/model/robot.json').then(r => { if (!r.ok) throw r.status; return r.json(); }), fetch('assets/model/robot.bin').then(async r => {
@@ -152,15 +153,32 @@ async function start() {
   };
   PARTS.forEach((p, i) => { const b = document.createElement('button'), n = document.createElement('i'); n.textContent = p[2].split(',')[0]; b.append(p[0], n); b.onclick = () => pick(i); list.append(b); }); pick(null);
   $('#open').oninput = e => { look.goal = e.target.value / 100; }; $('#cast').onchange = () => { drawn = ''; };
-  const grab = $('#grab'), ray = new THREE.Raycaster(); let drag = null;
+  // Colors: each printed part gets a material of its own
+  const coat = loadColors(), skins = PRINTED.map(p => { const m = new THREE.MeshStandardMaterial({ roughness: .52, metalness: .04, side: THREE.DoubleSide }); p[1].forEach(id => parts[id].mesh.material = parts[id].base = m); return m; });
+  const rows = PRINTED.map(([name], k) => {
+    const f = document.createElement('fieldset'), l = document.createElement('legend'), d = document.createElement('div'); l.textContent = name; f.append(l, d);
+    for (const n of [...Object.keys(FILAMENT), '']) {
+      const w = document.createElement('label'), q = document.createElement('input'), i = document.createElement('i'); w.title = n || 'Your own color'; q.setAttribute('aria-label', `${name}: ${n || 'your own color'}`);
+      if (n) { q.type = 'radio'; q.name = 'part' + k; q.value = n; i.style.background = FILAMENT[n]; q.onchange = () => paint(k, n); } else { q.type = 'color'; q.id = 'own' + k; q.value = '#8a5cd6'; w.className = 'own'; q.oninput = () => paint(k, q.value); }
+      w.append(q, i); d.append(w);
+    }
+    $('#paint').append(f); return f;
+  });
+  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c] || c); rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); const o = rows[k].querySelector('.own'); o.classList.toggle('on', !FILAMENT[c]); o.lastChild.style.background = FILAMENT[c] ? '' : c; drawn = ''; saveColors(coat); }
+  coat.forEach((c, k) => paint(k, c));
+  $('#mix').onclick = () => { const n = Object.keys(FILAMENT); coat.forEach((_, k) => paint(k, n[Math.floor(Math.random() * n.length)])); }; $('#classic').onclick = () => PRINTED.forEach((p, k) => paint(k, p[2]));
+
+  const ray = new THREE.Raycaster(); let drag = null;
+  for (const grab of document.querySelectorAll('.grab')) {
   grab.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; grab.setPointerCapture(e.pointerId); };
   grab.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.far += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; look.yaw -= dx * .45; if (e.pointerType === 'mouse') look.pitch = clamp(look.pitch + dy * .35, -30, 80); };
   grab.onpointercancel = () => drag = null;
   grab.onpointerup = e => {
-    if (drag && drag.far < 8) { ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const hit = ray.intersectObjects(Object.values(parts).filter(p => p.g.visible).map(p => p.mesh), false)[0]; if (hit) { let i = partOf(hit.object.userData.id); if (i < 0) i = PARTS.length - 1; if (i !== look.pick) pick(i); const b = list.children[i]; list.scrollTo({ top: b.offsetTop - list.offsetTop - 60, left: b.offsetLeft - list.offsetLeft - 20 }); } else if (look.pick != null) pick(look.pick); }
+    if (drag && drag.far < 8) { ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const hit = ray.intersectObjects(Object.values(parts).filter(p => p.g.visible).map(p => p.mesh), false)[0]; if (grab.id !== 'grab') { const k = hit ? PRINTED.findIndex(p => p[1].includes(hit.object.userData.id)) : -1; if (k >= 0) { const n = Object.keys(FILAMENT); paint(k, n[(n.indexOf(coat[k]) + 1) % n.length]); } } else if (hit) { let i = partOf(hit.object.userData.id); if (i < 0) i = PARTS.length - 1; if (i !== look.pick) pick(i); const b = list.children[i]; list.scrollTo({ top: b.offsetTop - list.offsetTop - 60, left: b.offsetLeft - list.offsetLeft - 20 }); } else if (look.pick != null) pick(look.pick); }
     drag = null;
   };
   grab.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (d) { e.preventDefault(); look.yaw += d[0]; look.pitch = clamp(look.pitch + d[1], -30, 80); } };
+  }
 
   // ---------- Draw ----------
   const v = new THREE.Vector3(), aim = (yaw, pitch, dist, up, fwd, sx, sy) => {
@@ -211,8 +229,8 @@ async function start() {
       $('#trace').innerHTML = `<path d="M0 55H400" stroke="#161616" stroke-opacity=".3" vector-effect="non-scaling-stroke"/><path d="M${bot.log.map(([a, b]) => `${(400 - (clock - a) / 6 * 400).toFixed(1)} ${(55 - b / .2094 * 48).toFixed(1)}`).join('L')}" fill="none" stroke="#2150a0" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
       $('#tilt').textContent = (bot.th * 57.3).toFixed(1).replace('-0.0', '0.0'); $('#moved').textContent = Math.round(bot.x * 100) || 0;
     } else {
-      look.open = still.matches ? look.goal : mix(look.open, look.goal, 1 - Math.exp(-dt * 8)); if (Math.abs(look.open - look.goal) < .001) look.open = look.goal; t = 7; back = 1 - look.open; casters = $('#cast').checked; floorA = 1 - ease(look.open * 5);
-      aim(look.yaw, look.pitch, mix(430, 1130, look.open), mix(58, 74, look.open), mix(0, 60, look.open), sx, sy);
+      look.open = still.matches ? look.goal : mix(look.open, look.goal, 1 - Math.exp(-dt * 8)); if (Math.abs(look.open - look.goal) < .001) look.open = look.goal; const o = mode === 'paint' ? 0 : look.open; t = 7; back = 1 - o; casters = mode === 'look' && $('#cast').checked; floorA = 1 - ease(o * 5);
+      aim(look.yaw, look.pitch, mix(430, 1130, o), mix(58, 74, o), mix(0, 60, o), sx, sy);
     }
     const sign = [mode, t, back, tip, roll, casters, look.pick, look.yaw, look.pitch, W, H, alpha].join(); if (sign === drawn) return; drawn = sign;
     place(t, back); lean.rotation.x = tip; rig.position.y = -roll; const spin = roll / 22; // forward is minus y in the design

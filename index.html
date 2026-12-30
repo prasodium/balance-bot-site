@@ -22,8 +22,8 @@
 <header>
   <a class="brand" href="#top">Balance bot</a>
   <nav aria-label="Sections">
-    <a href="#apart">Parts</a><a href="#balance">Balance</a><a href="#brain">Brain</a><a href="#look">3D view</a><a href="#build">Build</a>
-    <a class="git" href="https://github.com/prasodium/balance-bot">GitHub</a>
+    <a href="#apart">Parts</a><a href="#balance">Balance</a><a href="#brain">Brain</a><a href="#look">3D view</a><a href="#colors">Colors</a><a href="#build">Build</a>
+    <a class="buy" href="buy.html">Buy</a><a class="git" href="https://github.com/prasodium/balance-bot">GitHub</a>
   </nav>
 </header>
 
@@ -105,6 +105,17 @@
   <h3>When she's meant to cut her motors</h3>
   <ul class="cuts"><li>She leans past 29 degrees</li><li>A wheel is blocked for a second</li><li>She speeds away for 0.6 seconds</li><li>She's picked up</li><li>The battery is low</li><li>The motion sensor stops answering</li></ul>
   <p class="small">These cutoffs are written and tested in simulation. None has been tried on a real robot yet, so test each one yourself on the floor.</p>
+</section>
+
+<section class="three tall" id="colors" data-mode="paint">
+  <div class="grab" tabindex="0" role="application" aria-label="3D view. Drag or use the arrow keys to turn the robot. Click a printed part to change its color."></div>
+  <div class="pane">
+    <h2>Pick her colors</h2>
+    <p>Every printed part can have its own. Tap a color here, or tap a part of her.</p>
+    <div id="paint"></div>
+    <p class="go"><a class="btn" href="buy.html">Get a quotation</a><button class="btn plain" id="mix">Surprise</button><button class="btn plain" id="classic">Classic</button></p>
+    <p class="small">The last circle is a color of your own. It's printed in the closest filament.</p>
+  </div>
 </section>
 
 <section class="band blue" id="build">

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buy a balance bot</title>
+<meta name="description" content="Choose your colors, fill in your details and get a quotation for a balance bot.">
+<meta name="theme-color" content="#ffb0cd">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="shop">
+<header><a class="brand" href="index.html">Balance bot</a><nav aria-label="Sections"><a class="buy" href="index.html#colors">Colors</a><a class="git" href="https://github.com/prasodium/balance-bot">GitHub</a></nav></header>
+<main class="band">
+  <div class="top"><h1>Get your own</h1><p id="state">Fill in your details and your quotation appears here. Nothing is sent until you press Send.</p></div>
+  <form id="f">
+    <h2>Your details</h2>
+    <div><b>Her colors</b><ul class="dots" id="dots"></ul><p class="small" style="margin:8px 0 0"><a href="index.html#colors">Change her colors</a></p></div>
+    <label class="half">How many<input id="qty" name="qty" type="number" min="1" max="20" value="1" required inputmode="numeric"></label>
+    <label class="half">Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="20" pattern="[0-9+ ()\-]+" title="Digits, spaces and + only"></label>
+    <label>Name<input id="name" name="name" autocomplete="name" required maxlength="80"></label>
+    <label>Email<input id="mail" name="email" type="email" autocomplete="email" required maxlength="120"></label>
+    <label>Address<textarea id="street" name="address" autocomplete="street-address" required maxlength="300"></textarea></label>
+    <label class="half">City<input id="city" name="city" autocomplete="address-level2" required maxlength="60"></label>
+    <label class="half">PIN or postal code<input id="zip" name="postcode" autocomplete="postal-code" required maxlength="12"></label>
+    <label class="half">State<input id="region" name="state" autocomplete="address-level1" maxlength="60"></label>
+    <label class="half">Country<input id="country" name="country" autocomplete="country-name" required maxlength="60"></label>
+    <label>Anything else (optional)<textarea id="note" name="note" maxlength="500"></textarea></label>
+    <button class="btn">Make my quotation</button>
+    <p class="small">Your details stay in this browser until you send them. This page takes no payment.</p>
+  </form>
+  <section class="sheet" id="sheet" aria-live="polite" tabindex="-1">
+    <h2>Quotation</h2><p id="meta">Yours appears here when the form is filled in.</p>
+    <dl id="who"></dl>
+    <table><thead><tr><th scope="col">Item</th><th scope="col">Amount</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="small">This is a quotation, not a confirmed order. The seller confirms price, delivery and date before you pay anything.</p>
+    <p class="small">She is still a draft design that hasn't been built and tested yet, and she runs on lithium cells. She isn't a toy for children under 3.</p>
+    <p class="go" id="acts" hidden><button class="btn" id="send">Send my quotation</button><button class="btn plain" id="save">Save as PDF</button></p>
+    <p class="screen" id="said" role="status"></p>
+  </section>
+</main>
+<footer class="band black"><p>Balance bot</p><p><a href="index.html">Meet her</a> <a href="https://github.com/prasodium/balance-bot">Robot files</a></p></footer>
+<script type="module" src="buy.js"></script>
+</body>
+</html>
