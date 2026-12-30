@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './assets/vendor/RoomEnvironment.js';
+import { STEPS } from './build-steps.js';
 import { FILAMENT, PRINTED, SHOP, colorExtra, loadColors, money, saveColors } from './shop.js';
 
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
@@ -177,7 +178,7 @@ async function start() {
   grab.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.far += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; look.yaw -= dx * .45; if (e.pointerType === 'mouse') look.pitch = clamp(look.pitch + dy * .35, -30, 80); };
   grab.onpointercancel = () => drag = null;
   grab.onpointerup = e => {
-    if (drag && drag.far < 8) { ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const hit = ray.intersectObjects(Object.values(parts).filter(p => p.g.visible).map(p => p.mesh), false)[0]; if (grab.id !== 'grab') { const k = hit ? PRINTED.findIndex(p => p[1].includes(hit.object.userData.id)) : -1; if (k >= 0) { const n = Object.keys(FILAMENT); paint(k, n[(n.indexOf(coat[k]) + 1) % n.length]); } } else if (hit) { let i = partOf(hit.object.userData.id); if (i < 0) i = PARTS.length - 1; sfx('click'); if (i !== look.pick) pick(i); const b = list.children[i]; list.scrollTo({ top: b.offsetTop - list.offsetTop - 60, left: b.offsetLeft - list.offsetLeft - 20 }); } else if (look.pick != null) pick(look.pick); }
+    if (drag && drag.far < 8) { ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const hit = ray.intersectObjects(Object.values(parts).filter(p => p.g.visible).map(p => p.mesh), false)[0]; if (was === 'build') { /* only turning here */ } else if (grab.id !== 'grab') { const k = hit ? PRINTED.findIndex(p => p[1].includes(hit.object.userData.id)) : -1; if (k >= 0) { const n = Object.keys(FILAMENT); paint(k, n[(n.indexOf(coat[k]) + 1) % n.length]); } } else if (hit) { let i = partOf(hit.object.userData.id); if (i < 0) i = PARTS.length - 1; sfx('click'); if (i !== look.pick) pick(i); const b = list.children[i]; list.scrollTo({ top: b.offsetTop - list.offsetTop - 60, left: b.offsetLeft - list.offsetLeft - 20 }); } else if (look.pick != null) pick(look.pick); }
     drag = null;
   };
   grab.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (d) { e.preventDefault(); look.yaw += d[0]; look.pitch = clamp(look.pitch + d[1], -30, 80); } };
@@ -198,7 +199,7 @@ async function start() {
     if (narrow) { const y1 = box ? clamp(H - box.offsetHeight - 26, H * .3, H * .7) : H * .55; return [12 + side, top, W - 12 - side, y1]; }
     return [edge + (box ? box.offsetWidth : 430) + 30 + side, top, W - 28 - side, H - 26];
   };
-  const rest = () => { lean.rotation.x = 0; rig.position.set(0, 0, 0); for (const p of Object.values(parts)) if (p.wheel) p.g.rotation.x = 0; };
+  const rest = () => { for (const p of Object.values(parts)) p.g.quaternion.identity(); lean.rotation.x = 0; rig.position.set(0, 0, 0); for (const p of Object.values(parts)) if (p.wheel) p.g.rotation.x = 0; };
   const corners = (t, back, casters) => { place(t, back); root.updateMatrixWorld(true); const out = []; for (const p of Object.values(parts)) if (!p.caster || casters) { const b = p.mesh.geometry.boundingBox; for (let k = 0; k < 8; k++) out.push(new THREE.Vector3(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(p.mesh.matrixWorld)); } return out; };
   const fit = (pts, yaws, pitch, [x0, y0, x1, y1]) => { // the closest camera that still shows every point. With one yaw it also centers them
     const F = H / 2 / Math.tan(cam.fov * Math.PI / 360), at = new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3()), q = new THREE.Vector3(), P = pitch * Math.PI / 180; let d = 700;
@@ -225,17 +226,17 @@ async function start() {
   const pin = i => { let q = pins[i]; if (!q) { const el = document.createElement('span'), ln = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dt = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); ln.setAttribute('stroke', '#161616'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke-width', 2); dt.setAttribute('r', 4.5); dt.setAttribute('fill', '#161616'); dt.setAttribute('stroke', '#fff'); dt.setAttribute('stroke-width', 2); svg.append(ln, dt); tags.append(el); q = pins[i] = { el, ln, dt }; } return q; };
   const write = (q, text) => { if (q.el.textContent !== text) { q.el.textContent = text; q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; } };
   const ids = Object.keys(parts), flatMat = ids.map((_, i) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB((i + 1) / 255, 0, 0, THREE.LinearSRGBColorSpace), side: THREE.DoubleSide, toneMapped: false })), caster = new THREE.Raycaster();
-  const plan = n => {
+  const plan = (names, pose, view, box) => { // names: [part id, text]. pose: puts the parts where they are then
     const G = 3, gw = Math.ceil(W / G), gh = Math.ceil(H / G), target = new THREE.WebGLRenderTarget(gw, gh), px = new Uint8Array(gw * gh * 4), keep = [floor.visible, stripes.visible, screen.visible];
-    rest(); place(n, backAt(n)); ids.forEach((id, i) => { const p = parts[id]; p.g.visible = !p.caster || withCasters(n); p.mesh.material = flatMat[i]; }); floor.visible = stripes.visible = screen.visible = false; aim(...cams.steps[n]); root.updateMatrixWorld(true);
+    pose(); ids.forEach((id, i) => { parts[id].mesh.material = flatMat[i]; }); floor.visible = stripes.visible = screen.visible = false; aim(...view); root.updateMatrixWorld(true);
     renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, cam); renderer.readRenderTargetPixels(target, 0, 0, gw, gh, px); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = true; target.dispose();
     ids.forEach(id => { parts[id].mesh.material = parts[id].base; }); [floor.visible, stripes.visible, screen.visible] = keep;
     const at = (x, y) => x < 0 || y < 0 || x >= gw || y >= gh ? 0 : px[((gh - 1 - y) * gw + x) * 4], sum = new Uint32Array((gw + 1) * (gh + 1)); // sum: how many covered pixels are above and left
     for (let y = 0; y < gh; y++) for (let x = 0, line = 0; x < gw; x++) { line += at(x, y) ? 1 : 0; sum[(y + 1) * (gw + 1) + x + 1] = sum[y * (gw + 1) + x + 1] + line; }
     const covered = (x0, y0, x1, y1) => { [x0, x1] = [x0, x1].map(a => clamp(Math.round(a / G), 0, gw)); [y0, y1] = [y0, y1].map(a => clamp(Math.round(a / G), 0, gh)); const w = gw + 1; return (sum[y1 * w + x1] - sum[y0 * w + x1] - sum[y1 * w + x0] + sum[y0 * w + x0]) / Math.max(1, (x1 - x0) * (y1 - y0)); };
-    const out = [], R = room(null); let left = narrow ? 8 : R[0] - 14, right = W - 10, top = narrow ? 62 : 74, bottom = narrow ? room(cards[n].firstElementChild)[3] + 8 : H - 14;
-    for (const [id, text] of LABELS[n]) {
-      if (narrow && !(FEW[n] ? FEW[n].includes(id) : KEY.has(id))) continue; const me = ids.indexOf(id) + 1, own = []; let mx = 0, my = 0;
+    const out = [], R = room(box); let left = narrow ? 8 : R[0] - 14, right = W - 10, top = narrow ? 62 : 74, bottom = narrow ? R[3] + 8 : H - 14;
+    for (const [id, text] of names) {
+      const me = ids.indexOf(id) + 1, own = []; let mx = 0, my = 0;
       for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) if (at(x, y) === me) { own.push([x, y]); mx += x; my += y; } if (own.length < 3) continue; mx /= own.length; my /= own.length;
       let spot = null, low = 1e9; for (const [x, y] of own) { let edge = 0; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (at(x + a, y + b) !== me) edge++; const c = Math.hypot(x - mx, y - my) + edge * 5; if (c < low) { low = c; spot = [x, y]; } }
       const X = (spot[0] + .5) * G, Y = (spot[1] + .5) * G; caster.setFromCamera(new THREE.Vector2(X / W * 2 - 1, 1 - Y / H * 2), cam); const hit = caster.intersectObject(parts[id].mesh, false)[0];
@@ -260,12 +261,50 @@ async function start() {
   const label = (rows, alpha) => {
     let i = 0;
     if (alpha > .02) for (const r of rows) {
-      const q = pin(i++), p = parts[r.id]; write(q, r.text); v.copy(r.local); p.mesh.localToWorld(v).project(cam); const X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H, x = X + r.dx, y = Y + r.dy;
-      q.el.style.transform = `translate(${x}px,${y}px)`; q.el.style.opacity = q.ln.style.opacity = q.dt.style.opacity = alpha; q.el.style.visibility = 'visible';
+      const q = pin(i++), p = parts[r.id]; write(q, r.text); v.copy(r.local); p.mesh.localToWorld(v).project(cam); const X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H, x = X + r.dx, y = Y + r.dy, a = alpha * (r.fade ? r.fade() : 1);
+      q.el.style.transform = `translate(${x}px,${y}px)`; q.el.style.opacity = q.ln.style.opacity = q.dt.style.opacity = a; q.el.style.visibility = 'visible';
       q.ln.setAttribute('d', `M${clamp(X, x + 6, x + q.w - 6)} ${clamp(Y, y + 6, y + q.h - 6)}L${X} ${Y}`); q.dt.setAttribute('cx', X); q.dt.setAttribute('cy', Y);
     }
     for (; i < pins.length; i++) { const q = pins[i]; q.el.style.visibility = 'hidden'; q.ln.style.opacity = q.dt.style.opacity = 0; }
   };
+
+  // ---------- Building her step by step ----------
+  const all = name => Array.isArray(name) ? name.flatMap(all) : ids.filter(id => id === name || id.startsWith(name + '[')), vec = a => new THREE.Vector3(...a), HOLD = 1.5, BEAT = 1.3; // seconds before the first part moves, and for each move
+  const mids = Object.fromEntries(ids.map(id => { const m = parts[id].mesh; m.updateMatrix(); return [id, parts[id].mid.clone().applyMatrix4(m.matrix)]; }));
+  const steps = STEPS.map(s => ({ ...s, have: all(s.have), aside: s.hold && { ids: all(s.hold[0]), off: vec(s.hold[1]) }, beats: s.add.map(b => b.map(([name, off, text, how]) => ({ ids: all(name), off: vec(off), text, turn: how === 'screw', slide: Array.isArray(how) ? vec(how) : null }))), end: HOLD + s.add.length * BEAT }));
+  const strands = new THREE.Group(); inner.add(strands); let strung = -1;
+  const string = n => { // the wires of one step, drawn simply: which part goes to which
+    if (n === strung) return; strung = n; for (const w of [...strands.children]) { w.geometry.dispose(); w.material.dispose(); strands.remove(w); } const s = steps[n]; if (!s) return; let k = 0;
+    const lay = (points, c, r) => strands.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, false, 'catmullrom', .2), 48, r, 6), new THREE.MeshStandardMaterial({ color: c, roughness: .6 }))), low = parts.pcb.mesh.geometry.boundingBox.clone().applyMatrix4(parts.pcb.mesh.matrix).min.z - 1;
+    (s.under || []).forEach(([from, to, c], i) => { const a = mids[from], b = mids[to], o = (i - 3) * 2.6, z = low + .2; lay([new THREE.Vector3(a.x + o * .8, a.y, z), new THREE.Vector3(a.x + o * .8, a.y + (b.y - a.y) * .5 + o, z), new THREE.Vector3(b.x + o * .7, a.y + (b.y - a.y) * .5 + o, z), new THREE.Vector3(b.x + o * .7, b.y + (a.y === b.y ? 3 : 0), z)], c, n === 6 ? .8 : .5); });
+    (s.tails || []).forEach(([x, c], i) => { const y = 21, z = low + 3; lay([new THREE.Vector3(x, y, z), new THREE.Vector3(x, y + 5, z + 9), new THREE.Vector3(x, y + 15, z + 13 + i % 3 * 2), new THREE.Vector3(x * .95, y + 24, z + 7 + i % 3 * 3)], c, .7); });
+    for (const [from, to, colors] of s.wires || []) colors.forEach((c, i) => {
+      const a = mids[from].clone(), b = mids[to].clone(), side = (i - (colors.length - 1) / 2) * 2.6; if (from === 'pcb') a.set(b.x * .5 + side + (k > 3 ? 8 : -4), -21, a.z + 1.5); else a.set(a.x - 9 + i * 16, a.y + 2, a.z + 6); b.x += side; if (s.aside?.ids.includes(to)) b.add(s.aside.off).add(new THREE.Vector3(0, 3, 0)); else b.y -= 3;
+      const up = 12 + (k++ % 4) * 2, far = a.distanceTo(b) * .35, line = new THREE.CatmullRomCurve3([a, a.clone().add(new THREE.Vector3(0, from === 'pcb' ? -far * .5 : far * .3, up * .7)), a.clone().lerp(b, .6).add(new THREE.Vector3(0, 0, up)), b]);
+      strands.add(new THREE.Mesh(new THREE.TubeGeometry(line, 32, .7, 6), new THREE.MeshStandardMaterial({ color: c, roughness: .6 })));
+    });
+  };
+  const pose = (n, time) => { // everything of step n, this many seconds into it
+    rest(); place(0); for (const p of Object.values(parts)) p.g.visible = false; const s = steps[n]; for (const id of s.have) parts[id].g.visible = true;
+    if (s.aside) for (const id of s.aside.ids) { parts[id].g.visible = true; parts[id].g.position.copy(s.aside.off); }
+    s.beats.forEach((b, k) => { const u = clamp((time - HOLD - k * BEAT) / (BEAT - .12)); for (const m of b) for (const id of m.ids) {
+      const g = parts[id].g, far = 1 - ease(m.slide ? u / .72 : u); g.visible = true; g.position.copy(m.off).multiplyScalar(far); if (m.slide) g.position.addScaledVector(m.slide, 1 - ease((u - .72) / .28));
+      if (m.turn) { const c = mids[id], axis = m.off.clone().normalize(); g.quaternion.setFromAxisAngle(axis, far * -14); g.position.add(c).sub(c.clone().applyQuaternion(g.quaternion)); }
+    } });
+    if (s.title.includes('pin sockets') && time > s.end + .6) { const off = ease((time - s.end - .6) / .8); parts.esp32.g.position.z = 46 * off; } // the ESP32 comes off again
+  };
+  const make = { n: 0, t: 0, auto: false, cam: null, yaw: 0, pitch: 0 }, bpane = $('#assemble .pane'), last1 = steps.length - 1;
+  const seenPoints = () => { root.updateMatrixWorld(true); const out = []; for (const p of Object.values(parts)) if (p.g.visible) { const b = p.mesh.geometry.boundingBox; for (let k = 0; k < 8; k++) out.push(new THREE.Vector3(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(p.mesh.matrixWorld)); } return out; };
+  const viewOf = n => cams['build' + n] ??= (() => { const s = steps[n]; pose(n, 0); const pts = seenPoints(); pose(n, s.end); pts.push(...seenPoints()); const f = fit(pts, [s.view[0]], s.view[1], room(bpane, narrow ? 26 : clamp(W * .06, 40, 110))); f[0] = Math.max(f[0], 240); return [...s.view, ...f]; })();
+  const namesOf = n => plans['build' + n] ??= (() => { const s = steps[n], own = new Map(), names = s.beats.flatMap((b, k) => b.filter(m => m.text).map(m => { const id = m.ids[0]; own.set(id, k); return [id, m.text]; })); if (!names.length) return []; const rows = plan(names, () => pose(n, still.matches ? 99 : 0), viewOf(n), bpane); for (const r of rows) r.fade = () => still.matches ? 1 : clamp((HOLD + (own.get(r.id) + .5) * BEAT - make.t) / .4); return rows; })();
+  const go = (n, auto = false) => {
+    make.n = clamp(n, 0, last1); make.t = still.matches ? 99 : 0; make.beat = 0; make.auto = auto; make.yaw = look.yaw; make.pitch = look.pitch; const s = steps[make.n];
+    $('#bcount').textContent = `Step ${make.n + 1} of ${steps.length}: ${s.part.toLowerCase()}`; $('#btitle').textContent = s.title; $('#btext').textContent = s.text; $('#bcare').textContent = s.care || ''; $('#bcare').hidden = !s.care;
+    $('#brange').value = make.n + 1; $('#bback').disabled = !make.n; $('#bnext').textContent = make.n === last1 ? 'Start again' : 'Next'; $('#bplay').textContent = auto ? 'Pause' : 'Play all'; $('#bplay').setAttribute('aria-pressed', auto);
+    $('#bmore').href = 'https://github.com/prasodium/balance-bot/blob/main/docs/build.md#' + `${make.n + 1}. ${s.title}`.toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-'); drawn = '';
+  };
+  $('#brange').max = steps.length; $('#brange').oninput = e => { go(e.target.value - 1); sfx('slide:' + e.target.value * 3); }; $('#bback').onclick = () => go(make.n - 1); $('#bnext').onclick = () => go(make.n === last1 ? 0 : make.n + 1);
+  $('#bplay').onclick = () => { if (make.auto) { make.auto = false; $('#bplay').textContent = 'Play all'; $('#bplay').setAttribute('aria-pressed', false); } else go(make.n === last1 ? 0 : make.n, true); }; go(0);
 
   // She drops in and lands when the page opens, hops when she gets a new color, and turns a little towards the pointer
   let jump = null; const hopNow = () => { if (!still.matches) jump = { t: 0, drop: false }; }, eye = { x: 0, y: 0, gx: 0, gy: 0 };
@@ -294,7 +333,7 @@ async function start() {
       const goal = mode === 'hero' ? 0 : step(); st = st == null || still.matches || Math.abs(goal - st) > 2 ? goal : mix(st, goal, 1 - Math.exp(-dt * 9)); if (Math.abs(st - goal) < .0005) st = goal; t = st;
       back = backAt(t); const sway = still.matches || t > .6 ? 0 : (1 - ease(t / .5)) * (mode === 'hero' ? 1 : .6); tip = sway * (Math.sin(clock * 1.7) * .028 + Math.sin(clock * 2.9 + 1) * .012); roll = sway * Math.sin(clock * 1.7 - .5) * 5; screenT = tip;
       const i = Math.min(Math.floor(t), VIEWS.length - 2), f = ease(t - i), A = cams.steps[i], B = cams.steps[i + 1], c = A.map((a, k) => mix(a, B[k], f)); const near0 = 1 - clamp(t * 2); c[0] -= eye.x * 12 * near0; c[1] += eye.y * 5 * near0; view = c;
-      casters = withCasters(t); floorA = 1 - ease((t - 4.05) / .25) + back; const near = Math.round(t); if (near !== heard) { if (heard != null && (mode === 'apart' || near === 0)) sfx(near === 8 && heard < 8 ? 'whole' : (near > heard ? 'part:' : 'join:') + near); heard = near; } if (LABELS[near]?.length && mode === 'apart') set = plans[near] ??= plan(near); alpha = clamp(1 - Math.abs(t - near) * 3.2 + .35);
+      casters = withCasters(t); floorA = 1 - ease((t - 4.05) / .25) + back; const near = Math.round(t); if (near !== heard) { if (heard != null && (mode === 'apart' || near === 0)) sfx(near === 8 && heard < 8 ? 'whole' : (near > heard ? 'part:' : 'join:') + near); heard = near; } if (LABELS[near]?.length && mode === 'apart') set = plans[near] ??= plan(LABELS[near].filter(([id]) => !narrow || (FEW[near] ? FEW[near].includes(id) : KEY.has(id))), () => { rest(); place(near, backAt(near)); for (const p of Object.values(parts)) p.g.visible = !p.caster || withCasters(near); }, cams.steps[near], narrow ? cards[near].firstElementChild : null); alpha = clamp(1 - Math.abs(t - near) * 3.2 + .35);
       if (mode === 'hero') alpha = 0;
     } else if (mode === 'balance') {
       left += dt; while (left > 1 / 480) { tick(1 / 480); left -= 1 / 480; } tip = bot.th; roll = bot.x * 1000; { const b = cams.balance; view = [62, 10, b[0], b[1], b[2], b[3] + roll * .85, b[4], b[5]]; } screenT = tip;
@@ -302,6 +341,12 @@ async function start() {
       bot.log.push([clock, bot.th]); while (bot.log[0][0] < clock - 6) bot.log.shift();
       $('#trace').innerHTML = `<path d="M0 55H400" stroke="#161616" stroke-opacity=".3" vector-effect="non-scaling-stroke"/><path d="M${bot.log.map(([a, b]) => `${(400 - (clock - a) / 6 * 400).toFixed(1)} ${(55 - b / .2094 * 48).toFixed(1)}`).join('L')}" fill="none" stroke="#2150a0" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
       $('#tilt').textContent = (bot.th * 57.3).toFixed(1).replace('-0.0', '0.0'); $('#moved').textContent = Math.round(bot.x * 100) || 0;
+    } else if (mode === 'build') {
+      const s = steps[make.n]; make.t += dt; while (make.beat < s.beats.length && make.t >= HOLD + make.beat * BEAT + (s.beats[make.beat][0].turn ? .15 : BEAT - .3)) { sfx(s.beats[make.beat][0].turn ? 'screw' : 'join:' + (make.beat + 1)); make.beat++; }
+      if (s.done && make.beat === 0 && make.t > .5) { make.beat = 1; sfx('whole'); }
+      if (make.auto && make.t > s.end + 2.6 + s.text.length * .012) { if (make.n < last1) go(make.n + 1, true); else { make.auto = false; $('#bplay').textContent = 'Play all'; $('#bplay').setAttribute('aria-pressed', false); } }
+      const goal = viewOf(make.n); make.cam = !make.cam || still.matches || make.cam.length !== goal.length ? [...goal] : make.cam.map((a, k) => { const b = mix(a, goal[k], 1 - Math.exp(-dt * 5)); return Math.abs(b - goal[k]) < .01 ? goal[k] : b; }); view = [...make.cam]; view[0] += look.yaw - make.yaw; view[1] = clamp(view[1] + look.pitch - make.pitch, -80, 80);
+      if (Math.abs(look.yaw - turned) > 12) { turned = look.yaw; sfx('turn'); } set = namesOf(make.n); alpha = clamp((make.t - .15) / .3); floorA = steps[make.n].floor && view[1] > 0 ? 1 : 0;
     } else {
       if (mode === 'look') { const n = Math.round(look.open * 7); if (n !== level) { sfx(n ? (n > level ? 'part:' : 'join:') + n : 'whole'); level = n; } } // the slider takes her apart and puts her together
       if (Math.abs(look.yaw - turned) > 12) { turned = look.yaw; sfx('turn'); }
@@ -310,14 +355,15 @@ async function start() {
     }
     if (mode !== 'balance') tip += rock;
  aim(...view);
-    const sign = [mode, up, eye.x, eye.y, t, back, tip, roll, casters, look.pick, look.yaw, look.pitch, W, H, alpha].join(); if (sign === drawn) return; drawn = sign;
-    place(t, back); lean.rotation.x = tip; rig.position.y = -roll; rig.position.z = up; const spin = roll / 22; // forward is minus y in the design
+    const sign = [mode, up, eye.x, eye.y, t, back, tip, roll, casters, look.pick, look.yaw, look.pitch, W, H, alpha, view.map(a => a.toFixed(2)), mode === 'build' ? make.n + ':' + Math.min(make.t, steps[make.n].end + 2) : ''].join(); if (sign === drawn) return; drawn = sign;
+    strands.visible = mode === 'build'; if (mode !== 'build') for (const p of Object.values(parts)) p.g.quaternion.identity(); place(t, back); lean.rotation.x = tip; rig.position.y = -roll; rig.position.z = up; const spin = roll / 22; // forward is minus y in the design
     for (const [id, p] of Object.entries(parts)) {
       if (p.wheel) { p.g.rotation.x = spin; p.g.position.z = 22 - 22 * Math.cos(spin); p.g.position.y = 22 * Math.sin(spin); }
       p.g.visible = !p.caster || casters; const dim = mode === 'look' && look.pick != null && (look.pick === PARTS.length - 1 ? !/screw|nut/.test(id) || p.caster : !PARTS[look.pick][1].includes(id)); p.mesh.material = dim ? ghost : p.base; p.mesh.castShadow = !dim; if (id === 'oled') screen.visible = !dim;
     }
+    if (mode === 'build') { pose(make.n, make.t); string(make.n); }
     floor.material.opacity = .28 * clamp(floorA); floor.visible = floorA > .01; stripes.visible = mode === 'balance';
-    show(mode === 'balance' && !bot.on ? 'Stopped' : 'Balancing', `Tilt ${(screenT * 57.3).toFixed(1).replace('-0.0', '0.0')}`, '7.9 V  PID');
+    if (mode === 'build' && !steps[make.n].done) show('', '', ''); else show(mode === 'balance' && !bot.on ? 'Stopped' : 'Balancing', `Tilt ${(screenT * 57.3).toFixed(1).replace('-0.0', '0.0')}`, '7.9 V  PID');
     root.updateMatrixWorld(true); label(set, alpha); renderer.render(scene, cam);
   }
   requestAnimationFrame(frame);
