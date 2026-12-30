@@ -33,7 +33,7 @@ export async function findCoupon(text) {
 }
 export const couponOff = (c, sum, land) => Math.min(sum, Array.isArray(c.off) ? c.off[Object.keys(LANDS).indexOf(at(land))] : Math.round(sum * c.off));
 
-// What people can buy. One of everything adds up to the normal price, 5499 rupees or 7899 taka.
+// What people can buy. One of everything adds up to the normal price, 5289 rupees or 7598 taka.
 // [id, name, [price in India, price in Bangladesh], what's in it, color: number of the part in PRINTED below]
 export const PARTS = [
   ['Printed parts', 'Buy any you like, as many as you like. They come in your colors.', [
@@ -43,10 +43,10 @@ export const PARTS = [
     ['wheels', 'Pair of wheels', [150, 215], '2 wheels, 44 x 18 mm'], ['casters', 'Pair of ball casters', [151, 217], '2 casters and their 4 small screws'],
     ['screws', 'Screw set', [56, 80], '12 M3 x 8 mm bolts and 12 nuts'], ['battery-holder', 'Battery holder', [42, 60], 'For 2 x 18650, side by side. Empty']]],
   ['Electronics', 'Sold only as a complete set, not as single parts.', [
-    ['electronics', 'Complete electronics set', [4599, 6609], 'With the circuit board ready-made. The full list is just below']]],
+    ['electronics', 'Complete electronics set', [4389, 6308], 'With the circuit board ready-made. The full list is just below']]],
 ];
 // The circuit board is delivered ready-made, so what sits on it isn't listed as loose parts
-export const ELECTRONICS = ['Ready-made circuit board, 5 x 7 cm, already soldered and wired. On it: MPU6050 motion sensor, TB6612FNG motor driver, 5 V converter, 2S protection board, 470 uF capacitor, two motor fuses, resistors and the sockets for the ESP32', 'ESP32-S3 board, plugs into it', '2 N20 gear motors with encoders', '2 motor leads', '1.3 inch OLED display', 'Distance sensor, HC-SR04', 'RGB light', 'Push button', 'Power switch', '2 x 18650 cells', 'Type-C 2S charging module', '3 A slow-blow fuse', '2 x 0.1 uF capacitors for the motors', 'Signal wire, power wire and heat-shrink tube', 'USB-C data cable'];
+export const ELECTRONICS = ['Ready-made circuit board, 5 x 7 cm, already soldered and wired. On it: MPU6050 motion sensor, TB6612FNG motor driver, 5 V converter, 2S protection board, 470 uF capacitor, two motor fuses, resistors and the sockets for the ESP32', 'ESP32-S3 board, plugs into it', '2 N20 gear motors with encoders', '2 motor leads', '0.96 inch OLED display (I2C, 4 pins)', 'Distance sensor, HC-SR04', 'RGB light', 'Push button', 'Power switch', '2 x 18650 cells', 'Type-C 2S charging module', '3 A slow-blow fuse', '2 x 0.1 uF capacitors for the motors', 'Signal wire, power wire and heat-shrink tube', 'USB-C data cable'];
 
 // Printed parts people can color: name, parts in the 3D model, classic color
 export const PRINTED = [['Frame', ['body', 'keel'], 'White'], ['Face', ['mask'], 'White'], ['Headband', ['clamp'], 'Black'], ['Glasses', ['goggles', 'clip', 'clip_left'], 'Black'], ['Paws', ['bumpers'], 'Black'], ['Bow', ['bow'], 'White']];

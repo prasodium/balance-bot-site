@@ -23,7 +23,7 @@ const VIEWS = [[30, 12], [36, 16], [128, 22], [54, 14], [40, 32], [28, 8], [34, 
 const LABELS = [[],
   [['bow', 'Bow'], ['clamp', 'Headband with ears'], ['strap', 'Battery strap'], ['band_screws[0]', 'M3 x 8 mm bolt']],
   [['cell[0]', 'Two 18650 cells'], ['holder', 'Battery holder'], ['fuse_main', '3 A fuse'], ['switch', 'Power switch'], ['protection', 'Protection board']],
-  [['goggles', 'Glasses'], ['sensor', 'Distance sensor'], ['oled', '1.3 inch display'], ['mask', 'Face plate'], ['button', 'Button'], ['clip', 'Board clip']],
+  [['goggles', 'Glasses'], ['sensor', 'Distance sensor'], ['oled', '0.96 inch display'], ['mask', 'Face plate'], ['button', 'Button'], ['clip', 'Board clip']],
   [['esp32', 'ESP32-S3'], ['imu', 'Motion sensor'], ['driver', 'Motor driver'], ['converter', '5 V converter'], ['motor_fuses[0]', 'Motor fuses'], ['pcb', '5 x 7 cm board']],
   [['bumpers', 'Training paws'], ['caster[0]', 'Ball caster'], ['bumper_screws[0]', 'Two bolts']],
   [['wheel[0]', '44 mm wheel'], ['motor[0]', 'N20 motor, encoder'], ['keel', 'Motor cradle'], ['motor_screws[1]', 'Four bolts']],
@@ -44,10 +44,10 @@ const PARTS = [
   ['ESP32-S3', ['esp32'], 'Bought', 'Her computer. It reads the sensors, decides 200 times a second, and runs the phone page.'],
   ['MPU6050 motion sensor', ['imu'], 'Bought', 'Feels the lean and how fast it changes. It sits exactly between the wheels.'],
   ['Motor driver', ['driver'], 'Bought, TB6612', 'Turns the ESP32\'s small signals into power for the motors.'],
-  ['N20 motors', ['motor[0]', 'motor[1]'], 'Bought, 2 pieces', '6 V, about 500 turns a minute. The encoder at the back counts how far each wheel has turned.'],
+  ['N20 motors', ['motor[0]', 'motor[1]'], 'Bought, 2 pieces', '6 V, about 100 turns a minute. The encoder at the back counts how far each wheel has turned.'],
   ['Wheels', ['wheel[0]', 'wheel[1]'], 'Bought, 2 pieces', '44 mm across and 18 mm wide. They push onto the motor\'s D-shaped shaft.'],
   ['Distance sensor', ['sensor'], 'Bought, HC-SR04', 'Her eyes. It measures distance with sound you can\'t hear.'],
-  ['Display', ['oled'], 'Bought, 1.3 inch OLED', 'Shows what she\'s doing, her tilt, the battery and the mode. It needs four wires.'],
+  ['Display', ['oled'], 'Bought, 0.96 inch OLED', 'Shows what she\'s doing, her tilt, the battery and the mode. It needs four wires.'],
   ['Circuit board', ['pcb'], 'Bought, 5 x 7 cm perfboard', 'One whole single-sided board. Nothing is cut.'],
   ['5 V converter', ['converter'], 'Bought, MP1584EN', 'Makes a steady 5 V from the battery.'],
   ['Capacitor', ['capacitor'], 'Bought, 470 uF', 'Fills in when both motors pull at once.'],
@@ -66,7 +66,7 @@ const PARTS = [
 
 // ---------- Pictures that need no 3D ----------
 {
-  const T = [['Stand still for 10 seconds', 300, 300], ['Get up from a paw', 300, 300], ['Recover from a 0.2 m/s knock', 295, 300], ['Recover from a 0.4 m/s knock', 149, 275], ['Drive at 0.25 m/s', 276, 295]];
+  const T = [['Stand still for 10 seconds', 300, 300], ['Get up from a paw', 295, 298], ['Recover from a 0.2 m/s knock', 190, 293], ['Recover from a 0.4 m/s knock', 174, 291], ['Drive at 8 cm/s', 298, 300]];
   $('#bars').innerHTML = T.map(([n, p, c]) => `<div><h4>${n}</h4>${[['PID', p, '#fff'], ['CNN', c, '#ffb0cd']].map(([k, v, h]) => `<div class="bar"><span>${k}</span><div><i style="width:${v / 3}%;background:${h}"></i></div><b>${v}</b></div>`).join('')}</div>`).join('');
   const sig = ['Tilt', 'Turning speed', 'Distance from spot', 'Speed error', 'Last command'], tall = matchMedia('(max-width:700px)');
   const net = () => { // left to right on a wide screen, top to bottom on a phone. Each layer is a list of points
@@ -124,7 +124,7 @@ async function start() {
   }
   // The display shows what the robot's own program writes on it
   const pic = document.createElement('canvas'); pic.width = 512; pic.height = 256; const cx = pic.getContext('2d'), tex = new THREE.CanvasTexture(pic); tex.colorSpace = THREE.SRGBColorSpace; let shown = '';
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(29.4, 14.7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); screen.rotation.x = Math.PI / 2; screen.position.set(0, -1.75, 2.05); parts.oled.mesh.add(screen);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(21.74, 10.86), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); screen.rotation.x = Math.PI / 2; screen.position.set(0, -1.75, 2.2); parts.oled.mesh.add(screen);
   const show = (a, b, c) => { const s = a + b + c; if (s === shown) return; shown = s; cx.fillStyle = '#07121d'; cx.fillRect(0, 0, 512, 256); cx.fillStyle = '#bfe6ff'; cx.font = '700 66px Arial, sans-serif'; cx.fillText(a, 10, 66); cx.font = '54px Arial, sans-serif'; cx.fillText(b, 10, 150); cx.fillText(c, 10, 232); tex.needsUpdate = true; };
 
   // ---------- State ----------

@@ -62,10 +62,10 @@
   <article><div><h2>62 pieces, one scroll</h2><p>This is the real design, not a drawing of it. Every part, screw and nut sits where it does in the robot. Keep scrolling and she comes apart from the top down.</p></div></article>
   <article><div><h2>Bow, ears and headband</h2><p>The bow clips onto either ear. The headband under it has a job: two bolts press it down over the battery, and a strap goes round it as a second hold in case a bolt works loose.</p></div></article>
   <article><div><h2>Power</h2><p>Two 18650 cells sit up high in one holder. That's on purpose: a tall, slow-falling weight is easier to balance, like a broom compared with a pencil.</p><p>A slow 3 A fuse sits right at the holder. A protection board looks after the cells, and a switch at the back turns her off.</p></div></article>
-  <article><div><h2>The face</h2><p>Her eyes are an ultrasonic distance sensor. Below them, a 1.3 inch display shows what she's doing. One button starts and stops her, and a small light shows her state.</p><p>One bolt on each side holds the glasses, the face and the clip behind it together.</p></div></article>
+  <article><div><h2>The face</h2><p>Her eyes are an ultrasonic distance sensor. Below them, a 0.96 inch display shows what she's doing. One button starts and stops her, and a small light shows her state.</p><p>One bolt on each side holds the glasses, the face and the clip behind it together.</p></div></article>
   <article><div><h2>The brain</h2><p>One uncut 5 x 7 cm circuit board slides in like a drawer. The ESP32-S3 on top runs the balancing code and her own Wi-Fi page for your phone.</p><p>Under it, the MPU6050 motion sensor sits exactly between the wheels, where it feels the lean best. The motor driver, the 5 V converter and a resettable fuse for each motor share the board.</p></div></article>
   <article><div><h2>Paws and casters</h2><p>The paws catch her at 12 degrees while she learns, and she can push herself back up from them. Two bolts take them off again.</p><p>Fit a ball caster in each paw and she drives as an ordinary little car. The balls sit 0.3 mm above the lowest point of the wheels, so the wheels always carry her.</p></div></article>
-  <article><div><h2>Wheels and motors</h2><p>Two N20 gear motors with encoders, about 500 turns a minute at 6 V. Each gearbox drops into a sleeve in the cradle, and the sleeve reaches a little way into the wheel, so 7.5 mm of the short shaft sits inside the hub.</p><p>Four bolts pull the cradle up against the frame.</p></div></article>
+  <article><div><h2>Wheels and motors</h2><p>Two N20 gear motors with encoders, about 100 turns a minute at 6 V. Each gearbox drops into a sleeve in the cradle, and the sleeve reaches a little way into the wheel, so 7.5 mm of the short shaft sits inside the hub.</p><p>Four bolts pull the cradle up against the frame.</p></div></article>
   <article><div><h2>Everything at once</h2><p>Nine printed parts, twelve identical M3 x 8 mm bolts and twelve nuts. No glue holds the body together, and any part can come out again.</p></div></article>
   <article><div><h2>And back together</h2><p>Now try it yourself. Go through every step, from the first nut to the finished robot, and see where each part and bolt goes.</p><p class="go"><a class="btn" href="#assemble">Build her step by step</a></p></div></article>
 </section>
@@ -102,7 +102,7 @@
   <h2>Who stays standing?</h2>
   <p>300 simulated robots took each test, with their paws on. This is how many stayed balanced.</p>
   <div id="bars" class="bars"></div>
-  <p class="small">The CNN drives better and recovers better from hard knocks. The PID stands closer to its spot: within 4 cm, against 24 cm for the CNN. All of this is simulation.</p>
+  <p class="small">The CNN recovers much better from hard knocks. Both need the paws for that: without them, a push of 0.2 m/s knocks her over. She drives at up to 8 cm/s while she balances. All of this is simulation.</p>
 </section>
 
 <section class="three tall page" id="look" data-mode="look">
@@ -126,7 +126,7 @@
     <div><h3>Tune</h3><p>Sliders for every gain, a live tilt reading, and a log to download after a fall.</p></div>
   </div>
   <h3>When she's meant to cut her motors</h3>
-  <ul class="cuts"><li>She leans past 29 degrees</li><li>A wheel is blocked for a second</li><li>She speeds away for 0.6 seconds</li><li>She's picked up</li><li>The battery is low</li><li>The motion sensor stops answering</li></ul>
+  <ul class="cuts"><li>She leans past 29 degrees</li><li>A wheel is blocked for a second</li><li>She speeds away for a second</li><li>She's picked up</li><li>The battery is low</li><li>The motion sensor stops answering</li></ul>
 </section>
 
 <section class="three tall page" id="colors" data-mode="paint">
