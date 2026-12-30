@@ -195,7 +195,7 @@ async function start() {
   // The free part of the screen: beside the text, or above it on a phone
   const room = (box, side = 0) => {
     const edge = Math.max(W * .05, 16), top = narrow ? 64 : 78;
-    if (narrow) { const y1 = box ? clamp(H - box.offsetHeight - 26, H * .3, H * .62) : H * .55; return [12 + side, top, W - 12 - side, y1]; }
+    if (narrow) { const y1 = box ? clamp(H - box.offsetHeight - 26, H * .3, H * .7) : H * .55; return [12 + side, top, W - 12 - side, y1]; }
     return [edge + (box ? box.offsetWidth : 430) + 30 + side, top, W - 28 - side, H - 26];
   };
   const rest = () => { lean.rotation.x = 0; rig.position.set(0, 0, 0); for (const p of Object.values(parts)) if (p.wheel) p.g.rotation.x = 0; };
@@ -215,13 +215,13 @@ async function start() {
   const backAt = t => ease((t - 7.1) / .8), withCasters = t => t > 4.15 && backAt(t) < .6;
   const measure = () => {
     rest(); const pad = narrow ? 34 : clamp(W * .06, 40, 110), all = corners(7, 1, false), open = corners(7, 0, true), round = [0, 45, 90, 135], pane = id => $('#' + id + ' .pane');
-    cams = { steps: VIEWS.map(([yaw, pitch], i) => [yaw, pitch, ...fit(corners(i, backAt(i), withCasters(i)), [yaw], pitch, room(i ? null : $('.intro'), i && i < 8 ? pad : 8))]), balance: fit(all, [62], 10, room(pane('balance'), narrow ? 30 : 90)), look: fit(all, round, 14, room(pane('look'), 10)), open: fit(open, round, 14, room(pane('look'))), paint: fit(all, round, 14, room(pane('colors'), 10)) };
+    cams = { steps: VIEWS.map(([yaw, pitch], i) => [yaw, pitch, ...fit(corners(i, backAt(i), withCasters(i)), [yaw], pitch, room(i ? narrow ? cards[i].firstElementChild : null : $('.intro'), i && i < 8 ? pad : 8))]), balance: fit(all, [62], 10, room(pane('balance'), narrow ? 30 : 90)), look: fit(all, round, 14, room(pane('look'), 10)), open: fit(open, round, 14, room(pane('look'))), paint: fit(all, round, 14, room(pane('colors'), 10)) };
   };
 
   // ---------- Names with pointers ----------
   // For each step, draw every part once in a color of its own. That shows which pixels belong to it, so the pointer
   // ends on a spot you can really see, and the name goes in the nearest empty place
-  const pins = []; document.fonts?.ready.then(() => { plans = {}; drawn = ''; });
+  const pins = []; document.fonts?.ready.then(() => { plans = {}; cams = null; drawn = ''; });
   const pin = i => { let q = pins[i]; if (!q) { const el = document.createElement('span'), ln = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dt = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); ln.setAttribute('stroke', '#161616'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke-width', 2); dt.setAttribute('r', 4.5); dt.setAttribute('fill', '#161616'); dt.setAttribute('stroke', '#fff'); dt.setAttribute('stroke-width', 2); svg.append(ln, dt); tags.append(el); q = pins[i] = { el, ln, dt }; } return q; };
   const write = (q, text) => { if (q.el.textContent !== text) { q.el.textContent = text; q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; } };
   const ids = Object.keys(parts), flatMat = ids.map((_, i) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB((i + 1) / 255, 0, 0, THREE.LinearSRGBColorSpace), side: THREE.DoubleSide, toneMapped: false })), caster = new THREE.Raycaster();
@@ -233,7 +233,7 @@ async function start() {
     const at = (x, y) => x < 0 || y < 0 || x >= gw || y >= gh ? 0 : px[((gh - 1 - y) * gw + x) * 4], sum = new Uint32Array((gw + 1) * (gh + 1)); // sum: how many covered pixels are above and left
     for (let y = 0; y < gh; y++) for (let x = 0, line = 0; x < gw; x++) { line += at(x, y) ? 1 : 0; sum[(y + 1) * (gw + 1) + x + 1] = sum[y * (gw + 1) + x + 1] + line; }
     const covered = (x0, y0, x1, y1) => { [x0, x1] = [x0, x1].map(a => clamp(Math.round(a / G), 0, gw)); [y0, y1] = [y0, y1].map(a => clamp(Math.round(a / G), 0, gh)); const w = gw + 1; return (sum[y1 * w + x1] - sum[y0 * w + x1] - sum[y1 * w + x0] + sum[y0 * w + x0]) / Math.max(1, (x1 - x0) * (y1 - y0)); };
-    const out = [], R = room(null); let left = narrow ? 8 : R[0] - 14, right = W - 10, top = narrow ? 62 : 74, bottom = narrow ? H * .6 : H - 14;
+    const out = [], R = room(null); let left = narrow ? 8 : R[0] - 14, right = W - 10, top = narrow ? 62 : 74, bottom = narrow ? room(cards[n].firstElementChild)[3] + 8 : H - 14;
     for (const [id, text] of LABELS[n]) {
       if (narrow && !(FEW[n] ? FEW[n].includes(id) : KEY.has(id))) continue; const me = ids.indexOf(id) + 1, own = []; let mx = 0, my = 0;
       for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) if (at(x, y) === me) { own.push([x, y]); mx += x; my += y; } if (own.length < 3) continue; mx /= own.length; my /= own.length;
@@ -269,24 +269,30 @@ async function start() {
 
   // She drops in and lands when the page opens, hops when she gets a new color, and turns a little towards the pointer
   let jump = null; const hopNow = () => { if (!still.matches) jump = { t: 0, drop: false }; }, eye = { x: 0, y: 0, gx: 0, gy: 0 };
-  // The browser may have kept the first landing silent. Then a tap drops her again, with sound. After that a tap makes her hop
-  const drop = () => { jump = { t: 0, drop: true, beat: 0 }; }, BEATS = [0, .5, .82, 1]; let dropHeard = false; addEventListener('landheard', () => { dropHeard = true; });
-  if (!still.matches && scrollY < innerHeight * .5) drop();
-  addEventListener('click', e => { if (was !== 'hero' || e.target.closest?.('a,button')) return; if (dropHeard || still.matches) { hopNow(); sfx('hop'); } else drop(); });
+  // Browsers block sound until the first tap or key press. Until then she hangs in the air, so that her landing is always heard
+  const drop = () => { jump = { t: 0, drop: true, beat: 0 }; }, BEATS = [0, .5, .82, 1], HANG = 92, ask = $('#dropher'); let hanging = !still.matches && scrollY < innerHeight * .5;
+  const hang = mode => { // how high she hangs now
+    if (!hanging) return 0; const here = mode === 'hero' && (st || 0) < .1; if (here && document.documentElement.dataset.sound !== 'blocked') { hanging = false; ask.hidden = true; drop(); return 0; }
+    ask.hidden = !here; if (here) { ask.style.left = cams.steps[0][6] + 'px'; ask.style.top = (narrow ? room($('.intro'))[3] - 46 : H * .74) + 'px'; } return mode === 'hero' || mode === 'apart' ? HANG * (1 - ease((st || 0) * 3)) + 2.5 * Math.sin(clock * 2) : 0;
+  };
+  addEventListener('click', e => { if (was !== 'hero' || hanging || (jump?.drop && jump.t < 1.05) || e.target.closest?.('a,button')) return; hopNow(); sfx('hop'); });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { eye.gx = e.clientX / innerWidth * 2 - 1; eye.gy = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   const height = () => { // mm above the floor
     if (!jump) return 0; const t = jump.t; if (!jump.drop) { if (t > .55) { jump = null; return 0; } return t < .36 ? 16 * Math.sin(Math.PI * t / .36) : 4 * Math.sin(Math.PI * (t - .36) / .19); }
-    if (t < .5) return 170 * (1 - (t / .5) ** 2); if (t < .82) return 26 * Math.sin(Math.PI * (t - .5) / .32); if (t < 1) return 6 * Math.sin(Math.PI * (t - .82) / .18); if (t > 2) jump = null; return 0;
+    if (t < .5) return HANG * (1 - (t / .5) ** 2); if (t < .82) return 26 * Math.sin(Math.PI * (t - .5) / .32); if (t < 1) return 6 * Math.sin(Math.PI * (t - .82) / .18); if (t > 2) jump = null; return 0;
   };
   let last = performance.now(), left = 0, clock = 0, heard = null, lying = false, turned = look.yaw, st = null, was = '';
+  // On a phone the text is below her. It fades away as it starts to move up, so it never covers her
+  const texts = [$('#top'), ...cards, ...document.querySelectorAll('.tall')].map(e => [e, e.querySelector('.intro,.pane') || e.firstElementChild, '']);
+  const fade = () => { for (const q of texts) { const up = narrow ? H - 24 - q[1].getBoundingClientRect().bottom : 0, o = clamp(1 - up / 80).toFixed(2); if (o === q[2]) continue; q[2] = o; q[0].style.opacity = o === '1.00' ? '' : o; q[0].style.visibility = o === '0.00' ? 'hidden' : ''; } };
   function frame(now) {
-    requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now; const zone = where(); if (!zone) { if (was) { sfx('motor:0'); label([], 0); was = ''; } return; }
+    requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now; fade(); const zone = where(); if (!zone) { if (was) { sfx('motor:0'); label([], 0); was = ''; } return; }
     const mode = zone.dataset.mode; clock += dt; let t = 0, back = 0, casters = false, tip = 0, roll = 0, floorA = 1, set = [], alpha = 0, view, screenT = 0;
+    if (!cams) { measure(); drawn = ''; }
     if (jump) jump.t += dt; if (jump?.drop) while (jump.beat < 4 && jump.t >= BEATS[jump.beat]) { sfx(jump.beat ? 'land:' + jump.beat : 'fall'); jump.beat++; }
-    const up = height(), rock = jump ? (jump.drop ? (jump.t > .5 ? Math.exp(-(jump.t - .5) * 3) * Math.sin((jump.t - .5) * 13) * .1 : 0) : Math.sin(jump.t / .55 * Math.PI * 2) * .05) : 0;
+    const up = hang(mode) + height(), rock = jump ? (jump.drop ? (jump.t > .5 ? Math.exp(-(jump.t - .5) * 3) * Math.sin((jump.t - .5) * 13) * .1 : 0) : Math.sin(jump.t / .55 * Math.PI * 2) * .05) : 0;
     const g = still.matches ? 0 : 1 - Math.exp(-dt * 4); eye.x = Math.abs(eye.gx - eye.x) < .002 ? eye.gx : mix(eye.x, eye.gx, g); eye.y = Math.abs(eye.gy - eye.y) < .002 ? eye.gy : mix(eye.y, eye.gy, g);
     if (mode !== was) { sfx('motor:0'); was = mode; drawn = ''; if (mode === 'balance') { bot.log = []; } }
-    if (!cams) { measure(); drawn = ''; }
     if (mode === 'hero' || mode === 'apart') {
       const goal = mode === 'hero' ? 0 : step(); st = st == null || still.matches || Math.abs(goal - st) > 2 ? goal : mix(st, goal, 1 - Math.exp(-dt * 9)); if (Math.abs(st - goal) < .0005) st = goal; t = st;
       back = backAt(t); const sway = still.matches || t > .6 ? 0 : (1 - ease(t / .5)) * (mode === 'hero' ? 1 : .6); tip = sway * (Math.sin(clock * 1.7) * .028 + Math.sin(clock * 2.9 + 1) * .012); roll = sway * Math.sin(clock * 1.7 - .5) * 5; screenT = tip;
@@ -295,7 +301,7 @@ async function start() {
       if (mode === 'hero') alpha = 0;
     } else if (mode === 'balance') {
       left += dt; while (left > 1 / 480) { tick(1 / 480); left -= 1 / 480; } tip = bot.th; roll = bot.x * 1000; { const b = cams.balance; view = [62, 10, b[0], b[1], b[2], b[3] + roll * .85, b[4], b[5]]; } screenT = tip;
-      sfx('motor:' + Math.round(Math.abs(bot.v) * 160)); const flat = Math.abs(bot.th) > .2; if (flat && !lying) sfx('land:2'); lying = flat; // she tips onto a paw
+      sfx('motor:' + Math.round(Math.abs(bot.v) * 160)); const flat = Math.abs(bot.th) > .2; if (flat && !lying) sfx('tap'); lying = flat; // she tips onto a paw
       bot.log.push([clock, bot.th]); while (bot.log[0][0] < clock - 6) bot.log.shift();
       $('#trace').innerHTML = `<path d="M0 55H400" stroke="#161616" stroke-opacity=".3" vector-effect="non-scaling-stroke"/><path d="M${bot.log.map(([a, b]) => `${(400 - (clock - a) / 6 * 400).toFixed(1)} ${(55 - b / .2094 * 48).toFixed(1)}`).join('L')}" fill="none" stroke="#2150a0" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
       $('#tilt').textContent = (bot.th * 57.3).toFixed(1).replace('-0.0', '0.0'); $('#moved').textContent = Math.round(bot.x * 100) || 0;
