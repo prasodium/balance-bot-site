@@ -40,12 +40,11 @@ In `main.js`, `MOVES` says how far each part travels and in which step, and `VIE
 
 Everything about selling is in `shop.js`: the filament colors, the price, the delivery cost, and how a quotation reaches you.
 
-- `price`: the full package. `PARTS`: what people can buy, with prices. One of everything adds up to the normal price, and whoever picks one of everything gets the package price.
+- `LANDS`: the countries you sell in, each with its currency, package price and delivery. `delivery: null` makes the quotation say "To be confirmed", and `freeFrom` is the amount from which delivery is free.
+- The site guesses the country from the time zone of the visitor's device. Nothing is sent anywhere for that. Visitors can switch, and the country in the address decides.
+- `PARTS`: what people can buy, with a price for each country in the same order as `LANDS`. One of everything adds up to the normal price, and whoever picks one of everything gets the package price.
 - Printed parts are sold one by one, wheels and casters in pairs, and electronics only as a complete set.
 - `BASE` and `COLOR_EXTRA`: black and white cost the normal price, and printed parts in other colors cost 25% more.
-- `countries`: where you sell. Buyers can only choose these.
-- `askDelivery`: countries where the quotation says "To be confirmed" for delivery.
-- `delivery` and `freeFrom`: the delivery charge, and the amount from which delivery is free.
 - `form`: the address of a form service that sends you mail. Your own email address stays hidden.
 - `email`: opens the buyer's own mail app with the quotation filled in. Everyone can see this address.
 

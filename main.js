@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './assets/vendor/RoomEnvironment.js';
 import { STEPS } from './build-steps.js';
-import { FILAMENT, PRINTED, SHOP, colorExtra, loadColors, money, saveColors } from './shop.js';
+import { FILAMENT, PRINTED, chosenLand, colorExtra, guessLand, loadColors, money, saveColors, terms } from './shop.js';
 
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -172,7 +172,9 @@ async function start() {
     }
     $('#paint').append(f); return f;
   });
-  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); if (ready) { hopNow(); sfx('hop:' + Object.keys(FILAMENT).indexOf(c)); } rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); $('#tag').textContent = `Full package in these colors: ${money(SHOP.price + colorExtra(coat))}`; }
+  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); if (ready) { hopNow(); sfx('hop:' + Object.keys(FILAMENT).indexOf(c)); } rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); tag(); }
+  function tag() { const l = chosenLand() || guessLand(); $('#tag').textContent = `Full package in these colors: ${money(terms(l).price + colorExtra(coat, l), l)}`; }
+  addEventListener('pageshow', e => { if (e.persisted) tag(); }); // the country may have been changed on the buying page
   let ready = false; coat.forEach((c, k) => paint(k, c)); ready = true;
   $('#mix').onclick = () => { const n = Object.keys(FILAMENT); coat.forEach((_, k) => paint(k, n[Math.floor(Math.random() * n.length)])); }; $('#classic').onclick = () => PRINTED.forEach((p, k) => paint(k, p[2]));
 

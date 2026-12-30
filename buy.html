@@ -14,6 +14,9 @@
 <main class="band">
   <div class="top"><h1>Get your own</h1><p id="state">Take the full package or only the parts you need. Nothing is sent until you press Send.</p></div>
   <form id="f">
+    <h2>Your country</h2>
+    <fieldset class="pick lands" id="lands"><legend class="hide">Your country, for prices and delivery</legend></fieldset>
+    <p class="small" id="guess" hidden>We guessed this from your device's time zone. Change it if it's wrong.</p>
     <h2>What you want</h2>
     <fieldset class="pick"><legend class="hide">Package or parts</legend>
       <label><input type="radio" name="mode" value="package" checked><span><b>Full package</b><span class="small">Every part below, for one robot. The circuit board comes ready-made, and you put her together.</span></span><span class="cost"><b id="now"></b><s id="was"></s></span></label>
