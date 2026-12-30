@@ -1,6 +1,6 @@
 // Movement for both pages. Nothing here runs for people who ask for less motion, and without it everything is simply visible.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-  const all = q => [...document.querySelectorAll(q)], root = document.documentElement; root.classList.add('moves');
+  const sfx = name => dispatchEvent(new CustomEvent('sfx', { detail: name })), all = q => [...document.querySelectorAll(q)], root = document.documentElement; root.classList.add('moves');
 
   // The headline arrives word by word
   const h = document.querySelector('h1'); h.replaceChildren(...h.textContent.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.className = 'word'; s.style.setProperty('--i', i); s.textContent = w; return i ? [' ', s] : [s]; }));
@@ -11,7 +11,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
     const spots = [...el.querySelectorAll('dd,b')].flatMap(e => [...e.childNodes]).filter(n => n.nodeType === 3 && /\d/.test(n.data)).map(n => [n, n.data]), t0 = performance.now();
     const go = t => { const k = Math.min((t - t0) / 900, 1), e = 1 - (1 - k) ** 3; for (const [n, s] of spots) n.data = k < 1 ? s.replace(/\d+/g, d => Math.round(d * e)) : s; if (k < 1) requestAnimationFrame(go); }; if (spots.length) requestAnimationFrame(go);
   };
-  const seen = new IntersectionObserver(list => { for (const { isIntersecting, target } of list) if (isIntersecting) { seen.unobserve(target); target.classList.add('in'); if (target.matches('.figures>div,.bars>div')) count(target); } }, { rootMargin: '0px 0px -6% 0px' });
+  const seen = new IntersectionObserver(list => { for (const { isIntersecting, target } of list) if (isIntersecting) { seen.unobserve(target); target.classList.add('in'); if (target.matches('.figures>div,.bars>div')) { count(target); sfx(target.matches('.bars>div') ? 'grow' : 'count'); } else if (!target.matches('article>div')) sfx('rise'); } }, { rootMargin: '0px 0px -6% 0px' });
   const watch = () => { all(groups).forEach(e => { e.style.setProperty('--i', [...e.parentNode.children].indexOf(e) % 6); }); all(`${groups},${single}`).forEach(e => { if (!e.classList.contains('rise')) { e.classList.add('rise'); seen.observe(e); } }); };
   watch(); addEventListener('load', watch); // the bars are drawn by main.js
 

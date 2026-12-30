@@ -127,3 +127,4 @@ nav a.here{box-shadow:inset 0 -3px var(--ink)}
 /* Open source note and the developer */
 .open{display:inline-flex;align-items:center;gap:9px;min-height:44px;background:#fff;border-radius:12px;padding:8px 14px;margin:0 0 18px;font-weight:600;font-size:16px;text-decoration:none}.open:hover{color:var(--blue)}.open svg{flex:none}
 @media(max-width:900px),(orientation:portrait){.open{margin-bottom:12px;font-size:15px}}
+.tap{margin:0}.intro .tap{font-size:15px}.flat .tap{display:none}
