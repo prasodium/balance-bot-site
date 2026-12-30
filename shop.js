@@ -1,7 +1,7 @@
 // ---------- Everything about selling her is in this file ----------
 // Change these to the filaments you really have
 // Black and white are the base version. Printed parts in any other color cost COLOR_EXTRA more
-export const BASE = ['White', 'Black'], COLOR_EXTRA = .25;
+export const BASE = ['White', 'Black'], COLOR_EXTRA = .35; // .35 = 35%. The words in index.html and buy.html say it too
 export const FILAMENT = { White: '#f6f6f3', Black: '#2b2c2e', Pink: '#e8437f', Blue: '#2f74d0', Yellow: '#f5bd23' };
 
 // Where you sell, and the prices there. Visitors see the country their device's time zone belongs to, and can switch

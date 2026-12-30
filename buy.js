@@ -1,4 +1,4 @@
-import { ELECTRONICS, FILAMENT, LANDS, PARTS, PRINTED, SHOP, basePrice, chosenLand, colorExtra, guessLand, isExtra, loadColors, money as cash, partPrice, saveLand, terms } from './shop.js';
+import { COLOR_EXTRA, ELECTRONICS, FILAMENT, LANDS, PARTS, PRINTED, SHOP, basePrice, chosenLand, colorExtra, guessLand, isExtra, loadColors, money as cash, partPrice, saveLand, terms } from './shop.js';
 const $ = q => document.querySelector(q), f = $('#f'), open = !!(SHOP.form || SHOP.email), colors = loadColors(); let quote = null;
 const sfx = name => dispatchEvent(new CustomEvent('sfx', { detail: name })); // played by sound.js
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
@@ -22,7 +22,7 @@ $('#elec').append(...ELECTRONICS.map(t => el('li', t)));
 for (const [title, about, list] of PARTS) {
   const g = document.createElement('fieldset'); g.append(el('legend', title), Object.assign(el('p', about), { className: 'small' }));
   for (const p of list) {
-    const [id, name] = p, price = Object.assign(el('span', money(partPrice(p, colors, land))), { className: 'cost' }), what = isExtra(p, colors) ? `${colors[p[4]]}, 25% extra` : p[3];
+    const [id, name] = p, price = Object.assign(el('span', money(partPrice(p, colors, land))), { className: 'cost' }), what = isExtra(p, colors) ? `${colors[p[4]]}, ${COLOR_EXTRA * 100}% extra` : p[3];
     const row = document.createElement('div'), text = document.createElement('span'), step = document.createElement('span'), n = Object.assign(document.createElement('input'), { type: 'number', id: 'n-' + id, min: 0, max: MAX, value: 0, inputMode: 'numeric' });
     n.setAttribute('aria-label', `How many: ${name}`); text.append(el('b', name)); if (what) text.append(Object.assign(el('span', what), { className: 'small' }));
     const b = (t, d, say) => { const x = Object.assign(el('button', t), { type: 'button' }); x.setAttribute('aria-label', `${say} ${name}`); x.onclick = () => { n.value = count(id) + d; n.value = count(id); changed(); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }; return x; };
@@ -44,7 +44,7 @@ function draw() {
     for (const p of ITEMS) { const n = count(p[0]), price = partPrice(p, colors, land); if (n) { rows.push([`${n} x ${p[1]}${isExtra(p, colors) ? `, ${colors[p[4]].toLowerCase()}` : ''}`, money(n * price)]); sum += n * price; } }
     // One of everything is the full package, so it gets the package price
     const sets = Math.min(...ITEMS.map(p => count(p[0]))); if (sets) { const off = sets * (FULL - PRICE); rows.push([`${sets} x full package discount`, '\u2212' + money(off)]); sum -= off; }
-  } else { const n = whole($('#qty').value, 1); rows.push([`${n} x full package, normal price`, money(n * FULL)], ...(EXTRA ? [['Color parts, 25% extra', money(n * EXTRA)]] : []), ['Package discount', '\u2212' + money(n * (FULL - PRICE))]); sum = n * PACK; }
+  } else { const n = whole($('#qty').value, 1); rows.push([`${n} x full package, normal price`, money(n * FULL)], ...(EXTRA ? [[`Color parts, ${COLOR_EXTRA * 100}% extra`, money(n * EXTRA)]] : []), ['Package discount', '\u2212' + money(n * (FULL - PRICE))]); sum = n * PACK; }
   const none = !rows.length, t = terms(land), ship = none ? 0 : !land || t.delivery == null ? null : sum >= t.freeFrom ? 0 : t.delivery;
   if (none) rows.push(['Nothing chosen yet', money(0)]);
   if (!none) rows.push(['Delivery', ship === 0 ? 'Free' : land ? money(ship) : 'Choose your country']); rows.push([ship == null ? 'Total without delivery' : 'Total', money(sum + (ship ?? 0))]);
