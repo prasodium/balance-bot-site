@@ -116,7 +116,7 @@ async function start() {
   const parts = {};
   for (const b of info.bodies) {
     const key = b.id.replace(/\[\d\]/, ''), side = b.id.endsWith('[1]') ? -1 : 1, mesh = new THREE.Mesh(geo[b.s], /screw|nut/.test(b.id) ? steel : mat), g = new THREE.Group();
-    mesh.applyMatrix4(new THREE.Matrix4().fromArray(b.m)); mesh.castShadow = mesh.receiveShadow = true; mesh.userData.id = b.id; g.add(mesh);
+    mesh.applyMatrix4(new THREE.Matrix4().fromArray(b.m)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.userData.id = b.id; g.add(mesh);
     const [x, y, z, step] = MOVES[key] || [0, 0, 0, 0]; (key === 'wheel' ? rig : inner).add(g);
     parts[b.id] = { g, mesh, base: mesh.material, caster: key.startsWith('caster'), wheel: key === 'wheel', move: new THREE.Vector3(x * side, -y, z), step, mid: geo[b.s].boundingBox.getCenter(new THREE.Vector3()) };
   }
@@ -269,19 +269,16 @@ async function start() {
 
   // She drops in and lands when the page opens, hops when she gets a new color, and turns a little towards the pointer
   let jump = null; const hopNow = () => { if (!still.matches) jump = { t: 0, drop: false }; }, eye = { x: 0, y: 0, gx: 0, gy: 0 };
-  // Browsers block sound until the first tap or key press. Until then she hangs in the air, so that her landing is always heard
-  const drop = () => { jump = { t: 0, drop: true, beat: 0 }; }, BEATS = [0, .5, .82, 1], HANG = 92, ask = $('#dropher'); let hanging = !still.matches && scrollY < innerHeight * .5;
-  const hang = mode => { // how high she hangs now
-    if (!hanging) return 0; const here = mode === 'hero' && (st || 0) < .1; if (here && document.documentElement.dataset.sound !== 'blocked') { hanging = false; ask.hidden = true; drop(); return 0; }
-    ask.hidden = !here; if (here) { ask.style.left = cams.steps[0][6] + 'px'; ask.style.top = (narrow ? room($('.intro'))[3] - 46 : H * .74) + 'px'; } return mode === 'hero' || mode === 'apart' ? HANG * (1 - ease((st || 0) * 3)) + 2.5 * Math.sin(clock * 2) : 0;
-  };
-  addEventListener('click', e => { if (was !== 'hero' || hanging || (jump?.drop && jump.t < 1.05) || e.target.closest?.('a,button')) return; hopNow(); sfx('hop'); });
+  // She drops in by herself when the page opens. It starts once drawing runs smoothly: wait counts a few steady frames first
+  const BEATS = [0, .5, .89, 1.08]; if (!still.matches && scrollY < innerHeight * .5) jump = { t: 0, drop: true, beat: 0, wait: 4 };
+  addEventListener('click', e => { if (was !== 'hero' || (jump?.drop && jump.t < 1.1) || e.target.closest?.('a,button')) return; hopNow(); sfx('hop'); });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { eye.gx = e.clientX / innerWidth * 2 - 1; eye.gy = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   const height = () => { // mm above the floor
     if (!jump) return 0; const t = jump.t; if (!jump.drop) { if (t > .55) { jump = null; return 0; } return t < .36 ? 16 * Math.sin(Math.PI * t / .36) : 4 * Math.sin(Math.PI * (t - .36) / .19); }
-    if (t < .5) return HANG * (1 - (t / .5) ** 2); if (t < .82) return 26 * Math.sin(Math.PI * (t - .5) / .32); if (t < 1) return 6 * Math.sin(Math.PI * (t - .82) / .18); if (t > 2) jump = null; return 0;
+    const arc = (from, long, high) => { const u = (t - from) / long; return 4 * high * u * (1 - u); }; // one gravity for the fall and both bounces, so it flows
+    if (t < .5) return 170 * (1 - (t / .5) ** 2); if (t < .89) return arc(.5, .39, 26); if (t < 1.08) return arc(.89, .19, 6); if (t > 2) jump = null; return 0;
   };
-  let last = performance.now(), left = 0, clock = 0, heard = null, lying = false, turned = look.yaw, st = null, was = '';
+  let last = performance.now(), left = 0, clock = 0, heard = null, lying = false, level = 0, turned = look.yaw, st = null, was = '';
   // On a phone the text is below her. It fades away as it starts to move up, so it never covers her
   const texts = [$('#top'), ...cards, ...document.querySelectorAll('.tall')].map(e => [e, e.querySelector('.intro,.pane') || e.firstElementChild, '']);
   const fade = () => { for (const q of texts) { const up = narrow ? H - 24 - q[1].getBoundingClientRect().bottom : 0, o = clamp(1 - up / 80).toFixed(2); if (o === q[2]) continue; q[2] = o; q[0].style.opacity = o === '1.00' ? '' : o; q[0].style.visibility = o === '0.00' ? 'hidden' : ''; } };
@@ -289,8 +286,8 @@ async function start() {
     requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now; fade(); const zone = where(); if (!zone) { if (was) { sfx('motor:0'); label([], 0); was = ''; } return; }
     const mode = zone.dataset.mode; clock += dt; let t = 0, back = 0, casters = false, tip = 0, roll = 0, floorA = 1, set = [], alpha = 0, view, screenT = 0;
     if (!cams) { measure(); drawn = ''; }
-    if (jump) jump.t += dt; if (jump?.drop) while (jump.beat < 4 && jump.t >= BEATS[jump.beat]) { sfx(jump.beat ? 'land:' + jump.beat : 'fall'); jump.beat++; }
-    const up = hang(mode) + height(), rock = jump ? (jump.drop ? (jump.t > .5 ? Math.exp(-(jump.t - .5) * 3) * Math.sin((jump.t - .5) * 13) * .1 : 0) : Math.sin(jump.t / .55 * Math.PI * 2) * .05) : 0;
+    if (jump?.wait > 0) jump.wait -= dt < .034 ? 1 : .34; else if (jump) jump.t += dt; if (jump?.drop && !(jump.wait > 0)) while (jump.beat < 4 && jump.t >= BEATS[jump.beat]) { sfx(jump.beat ? 'land:' + jump.beat : 'fall'); jump.beat++; }
+    const up = height(), rock = jump ? (jump.drop ? (jump.t > .5 ? Math.exp(-(jump.t - .5) * 3) * Math.sin((jump.t - .5) * 13) * .1 : 0) : Math.sin(jump.t / .55 * Math.PI * 2) * .05) : 0;
     const g = still.matches ? 0 : 1 - Math.exp(-dt * 4); eye.x = Math.abs(eye.gx - eye.x) < .002 ? eye.gx : mix(eye.x, eye.gx, g); eye.y = Math.abs(eye.gy - eye.y) < .002 ? eye.gy : mix(eye.y, eye.gy, g);
     if (mode !== was) { sfx('motor:0'); was = mode; drawn = ''; if (mode === 'balance') { bot.log = []; } }
     if (mode === 'hero' || mode === 'apart') {
@@ -306,6 +303,7 @@ async function start() {
       $('#trace').innerHTML = `<path d="M0 55H400" stroke="#161616" stroke-opacity=".3" vector-effect="non-scaling-stroke"/><path d="M${bot.log.map(([a, b]) => `${(400 - (clock - a) / 6 * 400).toFixed(1)} ${(55 - b / .2094 * 48).toFixed(1)}`).join('L')}" fill="none" stroke="#2150a0" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
       $('#tilt').textContent = (bot.th * 57.3).toFixed(1).replace('-0.0', '0.0'); $('#moved').textContent = Math.round(bot.x * 100) || 0;
     } else {
+      if (mode === 'look') { const n = Math.round(look.open * 7); if (n !== level) { sfx(n ? (n > level ? 'part:' : 'join:') + n : 'whole'); level = n; } } // the slider takes her apart and puts her together
       if (Math.abs(look.yaw - turned) > 12) { turned = look.yaw; sfx('turn'); }
       look.open = still.matches ? look.goal : mix(look.open, look.goal, 1 - Math.exp(-dt * 8)); if (Math.abs(look.open - look.goal) < .001) look.open = look.goal; const o = mode === 'paint' ? 0 : look.open; t = 7; back = 1 - o; casters = mode === 'look' && $('#cast').checked; floorA = 1 - ease(o * 5);
       view = [look.yaw, look.pitch, ...(mode === 'paint' ? cams.paint : cams.look.map((a, k) => mix(a, cams.open[k], o)))];

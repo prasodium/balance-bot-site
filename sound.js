@@ -27,10 +27,10 @@ const SOUNDS = {
   push: () => { air(600, 2000, .22, .2); tone(520, 880, .14, .12); },
   off: () => tone(880, 330, .3, .13, 0, 'triangle'),
   on: () => { tone(260, 520, .16, .18, 0, 'triangle'); tone(520, 780, .16, .16, .12, 'triangle'); },
-  part: (n = 1) => tone(1500 + n * 110, 1800 + n * 110, .035, .13), // a part comes off
-  join: (n = 1) => tone(1800 + n * 110, 1500 + n * 110, .035, .13),
-  whole: () => { [0, .08, .16, .24].forEach((w, i) => tone(1500 + i * 200, 1400 + i * 200, .03, .12, w)); tone(1047, 1047, .22, .12, .34, 'triangle'); }, // back together
-  rise: () => tone(900, 1150, .06, .045),
+  part: (n = 1) => { const k = 1 + n * .07; tone(330 * k, 560 * k, .09, .17); air(2600, 1500, .05, .14); }, // a part comes off
+  join: (n = 1) => { const k = 1 + n * .07; tone(560 * k, 330 * k, .08, .17); air(1500, 900, .05, .16, .05); },
+  whole: () => { [0, .08, .16, .24].forEach((w, i) => { tone(300 + i * 90, 240 + i * 80, .06, .16, w, 'triangle'); air(1800, 900, .04, .16, w); }); tone(784, 784, .22, .13, .34, 'triangle'); }, // back together
+  rise: () => { air(500, 1300, .16, .07); tone(300, 420, .1, .05); },
   count: () => { for (let i = 0; i < 10; i++) tone(700 + i * 45, 700 + i * 45, .03, .05, .9 * (1 - (1 - i / 10) ** .5), 'triangle'); },
   grow: () => tone(220, 660, .7, .08, .1, 'triangle'),
   tap: () => tone(1150, 850, .06, .15), // she tips onto a paw
