@@ -8,7 +8,7 @@ export const SHOP = {
   currency: 'INR',
   validDays: 14,       // how long a quotation counts
   // How a quotation reaches you. Orders open as soon as ONE of these is filled in.
-  form: '',            // address of a form service that sends you mail, such as https://formspree.io/f/abcdefgh. Your own email stays hidden
+  form: 'https://formspree.io/f/xvkrlely',            // address of a form service that sends you mail, such as https://formspree.io/f/abcdefgh. Your own email stays hidden
   email: '',           // opens the buyer's mail app with everything filled in. Everyone can see this address
 };
 
