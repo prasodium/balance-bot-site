@@ -70,7 +70,7 @@
   <article><div><h2>And back together</h2><p>Now try it yourself. Go through every step, from the first nut to the finished robot, and see where each part and bolt goes.</p><p class="go"><a class="btn" href="#assemble">Build her step by step</a></p></div></article>
 </section>
 
-<section class="band white" id="facts">
+<section class="band white page" id="facts">
   <h2>Small enough for one hand</h2>
   <dl class="figures">
     <div><dt>High</dt><dd>118 <span>mm</span></dd></div><div><dt>Wide, over the wheels</dt><dd>115 <span>mm</span></dd></div><div><dt>Weight, ready to balance</dt><dd>about 350 <span>g</span></dd></div>
@@ -79,7 +79,7 @@
   <p class="small">Sizes and weights come from the 3D design. Some part weights in it are estimates.</p>
 </section>
 
-<section class="three tall" id="balance" data-mode="balance">
+<section class="three tall page" id="balance" data-mode="balance">
   <div class="pane">
     <h2>Push her</h2>
     <p>Stop a broom from falling and your hand moves the way it leans. She does the same with her wheels: lean forward, drive forward.</p>
@@ -89,20 +89,23 @@
   </div>
 </section>
 
-<section class="band black" id="brain">
+<section class="band black page" id="brain">
   <h2>Two ways to balance</h2>
   <div class="cols">
     <div><h3>PID</h3><p>Four simple rules added together: drive under the lean, calm quick movement, go back to your spot, don't run away. You can change each one from your phone and feel the difference.</p></div>
     <div><h3>CNN</h3><p>A small neural network of 953 numbers. It looks at the last 16 moments of five signals and adds its own correction to the PID. It learned by trial and error, on simulated robots that were all slightly different.</p></div>
   </div>
   <figure class="net"><div class="scroll"><svg id="net" viewBox="0 0 1120 330" role="img" aria-label="80 inputs go through two layers of 8 filters, then 16 neurons, to one motor command"></svg></div></figure>
-  <h3>Who stays standing?</h3>
+</section>
+
+<section class="band black page" id="proof">
+  <h2>Who stays standing?</h2>
   <p>300 simulated robots took each test, with their paws on. This is how many stayed balanced.</p>
   <div id="bars" class="bars"></div>
   <p class="small">The CNN drives better and recovers better from hard knocks. The PID stands closer to its spot: within 4 cm, against 24 cm for the CNN. All of this is simulation.</p>
 </section>
 
-<section class="three tall" id="look" data-mode="look">
+<section class="three tall page" id="look" data-mode="look">
   <div class="grab" id="grab" tabindex="0" role="application" aria-label="3D view. Drag or use the arrow keys to turn the robot. Click a part to see its name."></div>
   <div class="pane wide">
     <h2>Look closer</h2>
@@ -114,7 +117,7 @@
   </div>
 </section>
 
-<section class="band white" id="drive">
+<section class="band white page" id="drive">
   <h2>Drive her from your phone</h2>
   <p>She makes her own Wi-Fi network, so there's no app and no internet. Join it, open her page and drag to drive.</p>
   <div class="cols three-up">
@@ -126,7 +129,7 @@
   <ul class="cuts"><li>She leans past 29 degrees</li><li>A wheel is blocked for a second</li><li>She speeds away for 0.6 seconds</li><li>She's picked up</li><li>The battery is low</li><li>The motion sensor stops answering</li></ul>
 </section>
 
-<section class="three tall" id="colors" data-mode="paint">
+<section class="three tall page" id="colors" data-mode="paint">
   <div class="grab" tabindex="0" role="application" aria-label="3D view. Drag or use the arrow keys to turn the robot. Click a printed part to change its color."></div>
   <div class="pane">
     <h2>Pick her colors</h2>
@@ -137,7 +140,7 @@
   </div>
 </section>
 
-<section class="three tall" id="assemble" data-mode="build">
+<section class="three tall page" id="assemble" data-mode="build">
   <div class="grab" tabindex="0" role="application" aria-label="3D view of the building step. Drag or use the arrow keys to turn it."></div>
   <div class="pane">
     <h2>Put her together</h2>
@@ -148,7 +151,7 @@
   </div>
 </section>
 
-<section class="band blue" id="build">
+<section class="band blue page" id="build">
   <h2>Build your own</h2>
   <p>She's open source. The 3D files, wiring, program and simulator are all on GitHub.</p>
   <ul class="files">
@@ -159,12 +162,15 @@
     <li><a href="https://github.com/prasodium/balance-bot/tree/main/simulator"><b>Simulator</b><span>Try, tune and train her on your laptop before you build.</span></a></li>
     <li><a href="https://claude.ai/artifact/2vArvksj3PrHPGjsEa8Tik"><b>Live 3D design</b><span>Every size, a picture for each building step, and the strength tests.</span></a></li>
   </ul>
-  <h3>The order that works</h3>
+</section>
+
+<section class="band black page" id="order">
+  <h2>The order that works</h2>
   <ol class="order"><li>Measure your own parts</li><li>Print the motor cradle and try both motors in it</li><li>Print the rest</li><li>Wire and test the board with no ESP32 in it</li><li>Build the body</li><li>Load the program and check the directions</li><li>Drive her as a car</li><li>Let her balance</li></ol>
 </section>
 
 
-<section class="band white" id="maker">
+<section class="band white page" id="maker">
   <h2>Made by prasodium</h2>
   <div class="cols three-up">
     <div><h3>The developer</h3><p>2mi is designed and developed by prasodium: the body, the wiring, the balancing program, the small neural network, the simulator and this website.</p></div>
@@ -177,6 +183,7 @@
 <footer class="band black"><p>2mi</p><p><a href="https://github.com/prasodium/balance-bot">Robot files</a> <a href="#top">Back to the top</a></p></footer>
 <noscript><style>#load{display:none}</style></noscript>
 <script type="module" src="motion.js"></script>
+<script type="module" src="pages.js"></script>
 <script type="module" src="sound.js"></script>
 <script type="module" src="main.js"></script>
 </body>
