@@ -10,15 +10,15 @@ const sfx = name => dispatchEvent(new CustomEvent('sfx', { detail: name })); // 
 // ---------- What happens while you scroll ----------
 // Each part moves [right, forward, up] in mm, during step n of the scroll
 const MOVES = {
-  bow: [0, 0, 150, 1], band_screws: [0, 0, 128, 1], clamp: [0, 0, 104, 1], strap: [0, 0, 82, 1], band_nuts: [0, 0, 84, 1],
-  cell: [0, 0, 62, 2], holder: [0, 0, 40, 2], fuse_main: [0, 0, 24, 2], fuse_middle: [0, 0, 24, 2], switch: [0, -52, 0, 2], protection: [0, -58, 0, 2],
-  clip_screws: [0, 208, 0, 3], goggles: [0, 184, 0, 3], face_screws: [0, 172, 0, 3], button: [0, 158, 0, 3], mask: [0, 150, 0, 3], sensor: [0, 118, 0, 3], oled: [0, 118, 0, 3], light: [0, 118, 0, 3], clip: [0, 106, 0, 3], clip_left: [0, 106, 0, 3], clip_nuts: [0, 92, 0, 3], face_nuts: [0, 88, 0, 3],
-  esp32: [0, 62, 42, 4], capacitor: [0, 62, 13, 4], driver: [0, 62, 13, 4], converter: [0, 62, 13, 4], imu: [0, 62, 13, 4], motor_fuses: [0, 62, 13, 4], pcb: [0, 62, -4, 4],
-  bumper_nuts: [0, 0, -58, 5], bumpers: [0, 0, -104, 5], bumper_screws: [0, 0, -122, 5], caster_screws: [0, 0, -84, 5], caster: [0, 0, -132, 5],
-  wheel: [66, 0, 0, 6], motor: [36, 0, -26, 6], motor_nuts: [0, 0, -4, 6], keel: [0, 0, -50, 6], motor_screws: [0, 0, -62, 6],
+  bow: [0, 0, 90, 1], band_screws: [0, 0, 77, 1], clamp: [0, 0, 62, 1], strap: [0, 0, 49, 1], band_nuts: [0, 0, 50, 1],
+  cell: [0, 0, 38, 2], holder: [0, 0, 25, 2], fuse_main: [0, 0, 15, 2], fuse_middle: [0, 0, 15, 2], switch: [0, -32, 0, 2], protection: [0, -36, 0, 2],
+  clip_screws: [0, 125, 0, 3], goggles: [0, 110, 0, 3], face_screws: [0, 103, 0, 3], button: [0, 95, 0, 3], mask: [0, 90, 0, 3], sensor: [0, 71, 0, 3], oled: [0, 71, 0, 3], light: [0, 71, 0, 3], clip: [0, 64, 0, 3], clip_left: [0, 64, 0, 3], clip_nuts: [0, 55, 0, 3], face_nuts: [0, 53, 0, 3],
+  esp32: [0, 50, 34, 4], capacitor: [0, 50, 10, 4], driver: [0, 50, 10, 4], converter: [0, 50, 10, 4], imu: [0, 50, 10, 4], motor_fuses: [0, 50, 10, 4], pcb: [0, 50, -3, 4],
+  bumper_nuts: [0, 0, -36, 5], bumpers: [0, 0, -64, 5], bumper_screws: [0, 0, -76, 5], caster_screws: [0, 0, -52, 5], caster: [0, 0, -82, 5],
+  wheel: [45, 0, 0, 6], motor: [24, 0, -18, 6], motor_nuts: [0, 0, -3, 6], keel: [0, 0, -34, 6], motor_screws: [0, 0, -42, 6],
 };
-// yaw, pitch, distance, then the point she looks at: up, forward
-const VIEWS = [[30, 12, 400, 58, 0], [36, 16, 690, 132, 0], [44, 18, 760, 132, 0], [54, 12, 860, 116, 74], [38, 26, 800, 118, 44], [17, 3, 720, -14, 0], [22, 4, 730, 8, 0], [50, 14, 1190, 76, 66], [-28, 12, 410, 58, 0]];
+// yaw and pitch of the camera for each step. The distance is worked out from the screen, so that she fills it
+const VIEWS = [[30, 12], [36, 16], [128, 22], [54, 14], [40, 32], [28, 8], [34, 8], [48, 16], [-28, 12]];
 const LABELS = [[],
   [['bow', 'Bow'], ['clamp', 'Headband with ears'], ['strap', 'Battery strap'], ['band_screws[0]', 'M3 x 8 mm bolt']],
   [['cell[0]', 'Two 18650 cells'], ['holder', 'Battery holder'], ['fuse_main', '3 A fuse'], ['switch', 'Power switch'], ['protection', 'Protection board']],
@@ -26,8 +26,8 @@ const LABELS = [[],
   [['esp32', 'ESP32-S3'], ['imu', 'Motion sensor'], ['driver', 'Motor driver'], ['converter', '5 V converter'], ['motor_fuses[0]', 'Motor fuses'], ['pcb', '5 x 7 cm board']],
   [['bumpers', 'Training paws'], ['caster[0]', 'Ball caster'], ['bumper_screws[0]', 'Two bolts']],
   [['wheel[0]', '44 mm wheel'], ['motor[0]', 'N20 motor, encoder'], ['keel', 'Motor cradle'], ['motor_screws[1]', 'Four bolts']],
-  [['bow', 'Bow'], ['clamp', 'Headband'], ['cell[0]', 'Cells'], ['holder', 'Holder'], ['body', 'Frame'], ['esp32', 'ESP32-S3'], ['pcb', 'Circuit board'], ['mask', 'Face plate'], ['goggles', 'Glasses'], ['oled', 'Display'], ['wheel[0]', 'Wheel'], ['wheel[1]', 'Wheel'], ['motor[1]', 'Motor'], ['keel', 'Motor cradle'], ['bumpers', 'Paws'], ['caster[0]', 'Casters']], []];
-const FEW = [0, 0, 0, ['sensor', 'oled'], ['esp32', 'imu', 'driver']]; // on a phone
+  [['bow', 'Bow'], ['clamp', 'Headband'], ['cell[0]', 'Cells'], ['holder', 'Holder'], ['body', 'Frame'], ['esp32', 'ESP32-S3'], ['pcb', 'Circuit board'], ['mask', 'Face plate'], ['goggles', 'Glasses'], ['oled', 'Display'], ['wheel[0]', 'Wheel'], ['motor[0]', 'Motor'], ['keel', 'Motor cradle'], ['bumpers', 'Paws'], ['caster[0]', 'Casters']], []];
+const FEW = [0, 0, 0, ['sensor', 'oled'], ['esp32', 'imu', 'driver'], 0, 0, ['bow', 'cell[0]', 'mask', 'esp32', 'wheel[0]', 'motor[0]', 'body', 'bumpers']]; // on a phone
 const KEY = new Set(['bow', 'clamp', 'cell[0]', 'mask', 'esp32', 'oled', 'sensor', 'goggles', 'body', 'wheel[0]', 'motor[0]', 'motor[1]', 'keel', 'bumpers', 'caster[0]', 'holder', 'imu', 'driver', 'switch', 'strap', 'pcb']);
 
 // ---------- The parts list ----------
@@ -126,8 +126,8 @@ async function start() {
   const show = (a, b, c) => { const s = a + b + c; if (s === shown) return; shown = s; cx.fillStyle = '#07121d'; cx.fillRect(0, 0, 512, 256); cx.fillStyle = '#bfe6ff'; cx.font = '700 66px Arial, sans-serif'; cx.fillText(a, 10, 66); cx.font = '54px Arial, sans-serif'; cx.fillText(b, 10, 150); cx.fillText(c, 10, 232); tex.needsUpdate = true; };
 
   // ---------- State ----------
-  let W = 0, H = 0, narrow = false, drawn = '';
-  const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; narrow = W <= 900 || W < H; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); drawn = ''; };
+  let cams = null, plans = {}, W = 0, H = 0, narrow = false, drawn = '';
+  const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; narrow = W <= 900 || W < H; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); drawn = ''; cams = null; plans = {}; };
   addEventListener('resize', size); size();
   const zones = [...document.querySelectorAll('.three')], apart = $('#apart'), cards = [...apart.children];
   const where = () => { let best = null, top = 0; for (const z of zones) { const r = z.getBoundingClientRect(), v = Math.min(r.bottom, H) - Math.max(r.top, 0); if (v > top) { top = v; best = z; } } return best; };
@@ -184,32 +184,85 @@ async function start() {
   }
 
   // ---------- Draw ----------
-  const v = new THREE.Vector3(), aim = (yaw, pitch, dist, up, fwd, sx, sy) => {
-    const y = yaw * Math.PI / 180, p = pitch * Math.PI / 180, free = narrow ? Math.min(W / (H * .52), 1.15) : Math.min(W * .58 / H, 1.05), k = narrow ? 1.62 / Math.max(free, .5) * .92 : 1.02 / Math.max(free, .45); dist *= k;
-    v.set(0, up, fwd); cam.position.set(v.x + Math.sin(y) * Math.cos(p) * dist, v.y + Math.sin(p) * dist, v.z + Math.cos(y) * Math.cos(p) * dist); cam.lookAt(v); cam.aspect = W / H; cam.setViewOffset(W, H, -W * sx, H * sy, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const v = new THREE.Vector3(), aim = (yaw, pitch, dist, x, y, z, cx, cy) => { // cx, cy: where on the screen the point she looks at should be
+    const a = yaw * Math.PI / 180, p = pitch * Math.PI / 180; v.set(x, y, z);
+    cam.position.set(x + Math.sin(a) * Math.cos(p) * dist, y + Math.sin(p) * dist, z + Math.cos(a) * Math.cos(p) * dist); cam.lookAt(v); cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   };
   const place = (t, back = 0) => { // t: how far through the steps, back: how far reassembled
-    for (const p of Object.values(parts)) { const e = p.step ? ease((t - p.step + .85) / .7) * (1 - back) : 0; p.g.position.copy(p.move).multiplyScalar(e); }
+    const near = 1 - .38 * ease((t - 2.2) / .8); // the top pieces come closer again once they've been shown
+    for (const p of Object.values(parts)) { const e = p.step ? ease((t - p.step + .85) / .7) * (1 - back) : 0; p.g.position.copy(p.move).multiplyScalar(p.step < 3 ? e * near : e); }
   };
-  const pins = [];
-  const label = (set, alpha) => {
-    let i = 0; const rows = [];
-    if (alpha > .02) for (const [id, text] of set) {
-      if (narrow && !((FEW[Math.round(st)] || null)?.includes(id) ?? KEY.has(id))) continue; const p = parts[id]; if (!p.g.visible) continue;
-      v.copy(p.mid); p.mesh.localToWorld(v).project(cam); rows.push({ text, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H });
-    }
-    if (rows.length) {
-      const lo = narrow ? 10 : W * .37 + W * .05 + 24, hi = W - 14, top = narrow ? 70 : 84, bot = narrow ? H * .5 : H - 24, gap = narrow ? 30 : 38; let mid = 0; rows.forEach(r => mid += r.x / rows.length);
-      for (const side of [-1, 1]) {
-        const c = rows.filter(r => (r.x < mid ? -1 : 1) === side).sort((a, b) => a.y - b.y); let y = top; c.forEach(r => { r.ly = Math.max(y, r.y - 10); y = r.ly + gap; }); let over = y - gap - bot; for (let k = c.length - 1; k >= 0 && over > 0; k--) { c[k].ly = Math.min(c[k].ly, bot - (c.length - 1 - k) * gap); }
-        c.forEach(r => { r.side = side; r.lx = side < 0 ? lo : hi; });
+  // The free part of the screen: beside the text, or above it on a phone
+  const room = (box, side = 0) => {
+    const edge = Math.max(W * .05, 16), top = narrow ? 64 : 78;
+    if (narrow) { const y1 = box ? clamp(H - box.offsetHeight - 26, H * .3, H * .62) : H * .55; return [12 + side, top, W - 12 - side, y1]; }
+    return [edge + (box ? box.offsetWidth : 430) + 30 + side, top, W - 28 - side, H - 26];
+  };
+  const rest = () => { lean.rotation.x = 0; rig.position.set(0, 0, 0); for (const p of Object.values(parts)) if (p.wheel) p.g.rotation.x = 0; };
+  const corners = (t, back, casters) => { place(t, back); root.updateMatrixWorld(true); const out = []; for (const p of Object.values(parts)) if (!p.caster || casters) { const b = p.mesh.geometry.boundingBox; for (let k = 0; k < 8; k++) out.push(new THREE.Vector3(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(p.mesh.matrixWorld)); } return out; };
+  const fit = (pts, yaws, pitch, [x0, y0, x1, y1]) => { // the closest camera that still shows every point. With one yaw it also centers them
+    const F = H / 2 / Math.tan(cam.fov * Math.PI / 360), at = new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3()), q = new THREE.Vector3(), P = pitch * Math.PI / 180; let d = 700;
+    const axes = yaws.map(a => { a *= Math.PI / 180; const n = new THREE.Vector3(Math.sin(a) * Math.cos(P), Math.sin(P), Math.cos(a) * Math.cos(P)), r = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)); return [n, r, new THREE.Vector3().crossVectors(n, r)]; });
+    for (let turn = 0; turn < 12; turn++) {
+      let s = 0; for (const [n, r, u] of axes) {
+        let l = 1e9, h = -1e9, b = 1e9, t = -1e9; for (const p of pts) { q.copy(p).sub(at); const k = F / Math.max(d - q.dot(n), 40), X = q.dot(r) * k, Y = q.dot(u) * k; l = Math.min(l, X); h = Math.max(h, X); b = Math.min(b, Y); t = Math.max(t, Y); }
+        if (axes.length === 1) { at.addScaledVector(r, (l + h) / 2 * d / F).addScaledVector(u, (b + t) / 2 * d / F); s = Math.max((h - l) / (x1 - x0), (t - b) / (y1 - y0)); } else s = Math.max(s, 2 * Math.max(-l, h) / (x1 - x0), 2 * Math.max(-b, t) / (y1 - y0));
       }
+      d *= s;
     }
-    for (const r of rows) {
-      let q = pins[i]; if (!q) { const el = document.createElement('span'), ln = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dt = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); ln.setAttribute('stroke', '#161616'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke-width', 1.5); dt.setAttribute('r', 4); dt.setAttribute('fill', '#161616'); dt.setAttribute('stroke', '#fff'); dt.setAttribute('stroke-width', 1.5); svg.append(ln, dt); tags.append(el); q = pins[i] = { el, ln, dt }; }
-      if (q.el.textContent !== r.text) { q.el.textContent = r.text; q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; }
-      const x = r.side < 0 ? r.lx : r.lx - q.w; q.el.style.transform = `translate(${x}px,${r.ly - q.h / 2}px)`; q.el.style.opacity = q.ln.style.opacity = q.dt.style.opacity = alpha; q.el.style.visibility = 'visible';
-      q.ln.setAttribute('d', `M${r.side < 0 ? x + q.w : x} ${r.ly}L${r.x} ${r.y}`); q.dt.setAttribute('cx', r.x); q.dt.setAttribute('cy', r.y); i++;
+    return [d, at.x, at.y, at.z, (x0 + x1) / 2, (y0 + y1) / 2];
+  };
+  const backAt = t => ease((t - 7.1) / .8), withCasters = t => t > 4.15 && backAt(t) < .6;
+  const measure = () => {
+    rest(); const pad = narrow ? 34 : clamp(W * .06, 40, 110), all = corners(7, 1, false), open = corners(7, 0, true), round = [0, 45, 90, 135], pane = id => $('#' + id + ' .pane');
+    cams = { steps: VIEWS.map(([yaw, pitch], i) => [yaw, pitch, ...fit(corners(i, backAt(i), withCasters(i)), [yaw], pitch, room(i ? null : $('.intro'), i && i < 8 ? pad : 8))]), balance: fit(all, [62], 10, room(pane('balance'), narrow ? 30 : 90)), look: fit(all, round, 14, room(pane('look'), 10)), open: fit(open, round, 14, room(pane('look'))), paint: fit(all, round, 14, room(pane('colors'), 10)) };
+  };
+
+  // ---------- Names with pointers ----------
+  // For each step, draw every part once in a color of its own. That shows which pixels belong to it, so the pointer
+  // ends on a spot you can really see, and the name goes in the nearest empty place
+  const pins = []; document.fonts?.ready.then(() => { plans = {}; drawn = ''; });
+  const pin = i => { let q = pins[i]; if (!q) { const el = document.createElement('span'), ln = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dt = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); ln.setAttribute('stroke', '#161616'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke-width', 2); dt.setAttribute('r', 4.5); dt.setAttribute('fill', '#161616'); dt.setAttribute('stroke', '#fff'); dt.setAttribute('stroke-width', 2); svg.append(ln, dt); tags.append(el); q = pins[i] = { el, ln, dt }; } return q; };
+  const write = (q, text) => { if (q.el.textContent !== text) { q.el.textContent = text; q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; } };
+  const ids = Object.keys(parts), flatMat = ids.map((_, i) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB((i + 1) / 255, 0, 0, THREE.LinearSRGBColorSpace), side: THREE.DoubleSide, toneMapped: false })), caster = new THREE.Raycaster();
+  const plan = n => {
+    const G = 3, gw = Math.ceil(W / G), gh = Math.ceil(H / G), target = new THREE.WebGLRenderTarget(gw, gh), px = new Uint8Array(gw * gh * 4), keep = [floor.visible, stripes.visible, screen.visible];
+    rest(); place(n, backAt(n)); ids.forEach((id, i) => { const p = parts[id]; p.g.visible = !p.caster || withCasters(n); p.mesh.material = flatMat[i]; }); floor.visible = stripes.visible = screen.visible = false; aim(...cams.steps[n]); root.updateMatrixWorld(true);
+    renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, cam); renderer.readRenderTargetPixels(target, 0, 0, gw, gh, px); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = true; target.dispose();
+    ids.forEach(id => { parts[id].mesh.material = parts[id].base; }); [floor.visible, stripes.visible, screen.visible] = keep;
+    const at = (x, y) => x < 0 || y < 0 || x >= gw || y >= gh ? 0 : px[((gh - 1 - y) * gw + x) * 4], sum = new Uint32Array((gw + 1) * (gh + 1)); // sum: how many covered pixels are above and left
+    for (let y = 0; y < gh; y++) for (let x = 0, line = 0; x < gw; x++) { line += at(x, y) ? 1 : 0; sum[(y + 1) * (gw + 1) + x + 1] = sum[y * (gw + 1) + x + 1] + line; }
+    const covered = (x0, y0, x1, y1) => { [x0, x1] = [x0, x1].map(a => clamp(Math.round(a / G), 0, gw)); [y0, y1] = [y0, y1].map(a => clamp(Math.round(a / G), 0, gh)); const w = gw + 1; return (sum[y1 * w + x1] - sum[y0 * w + x1] - sum[y1 * w + x0] + sum[y0 * w + x0]) / Math.max(1, (x1 - x0) * (y1 - y0)); };
+    const out = [], R = room(null); let left = narrow ? 8 : R[0] - 14, right = W - 10, top = narrow ? 62 : 74, bottom = narrow ? H * .6 : H - 14;
+    for (const [id, text] of LABELS[n]) {
+      if (narrow && !(FEW[n] ? FEW[n].includes(id) : KEY.has(id))) continue; const me = ids.indexOf(id) + 1, own = []; let mx = 0, my = 0;
+      for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) if (at(x, y) === me) { own.push([x, y]); mx += x; my += y; } if (own.length < 3) continue; mx /= own.length; my /= own.length;
+      let spot = null, low = 1e9; for (const [x, y] of own) { let edge = 0; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (at(x + a, y + b) !== me) edge++; const c = Math.hypot(x - mx, y - my) + edge * 5; if (c < low) { low = c; spot = [x, y]; } }
+      const X = (spot[0] + .5) * G, Y = (spot[1] + .5) * G; caster.setFromCamera(new THREE.Vector2(X / W * 2 - 1, 1 - Y / H * 2), cam); const hit = caster.intersectObject(parts[id].mesh, false)[0];
+      out.push({ id, text, X, Y, local: hit ? parts[id].mesh.worldToLocal(hit.point.clone()) : parts[id].mid.clone() });
+    }
+    const cross = (a, b) => { const s = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return s(a[0], a[1], b[0]) !== s(a[0], a[1], b[1]) && s(b[0], b[1], a[0]) !== s(b[0], b[1], a[1]); };
+    const done = []; out.forEach((r, i) => {
+      const q = pin(i); write(q, r.text); let low = 1e9;
+      for (let dy = -240; dy <= 240; dy += 12) for (let dx = -330; dx <= 330; dx += 11) {
+        const x0 = r.X + dx - q.w / 2, y0 = r.Y + dy - q.h / 2, x1 = x0 + q.w, y1 = y0 + q.h; if (x0 < left || x1 > right || y0 < top || y1 > bottom) continue;
+        const e = [clamp(r.X, x0, x1), clamp(r.Y, y0, y1)], far = Math.hypot(e[0] - r.X, e[1] - r.Y); if (far < 16 || far > low) continue;
+        if (done.some(o => x0 < o.box[2] + 6 && x1 > o.box[0] - 6 && y0 < o.box[3] + 6 && y1 > o.box[1] - 6)) continue;
+        const over = covered(x0 - 5, y0 - 5, x1 + 5, y1 + 5); let c = far + (over ? 260 + over * 500 : 0); if (c >= low) continue;
+        const wire = [[r.X, r.Y], e]; for (const o of done) if (cross(wire, o.wire)) c += 180; for (const o of out) if (o !== r && (Math.hypot(o.X - (x0 + x1) / 2, (o.Y - (y0 + y1) / 2) * 2) < q.w / 2 + 10)) c += 200;
+        for (const o of done) { const s = [[[o.box[0], o.box[1]], [o.box[2], o.box[3]]], [[o.box[0], o.box[3]], [o.box[2], o.box[1]]]]; if (s.some(k => cross(wire, k))) c += 260; const b = [[[x0, y0], [x1, y1]], [[x0, y1], [x1, y0]]]; if (b.some(k => cross(o.wire, k))) c += 260; }
+        if (c < low) { low = c; r.dx = x0 - r.X; r.dy = y0 - r.Y; r.box = [x0, y0, x1, y1]; r.wire = wire; }
+      }
+      if (r.box) done.push(r);
+    });
+    return done;
+  };
+  const label = (rows, alpha) => {
+    let i = 0;
+    if (alpha > .02) for (const r of rows) {
+      const q = pin(i++), p = parts[r.id]; write(q, r.text); v.copy(r.local); p.mesh.localToWorld(v).project(cam); const X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H, x = X + r.dx, y = Y + r.dy;
+      q.el.style.transform = `translate(${x}px,${y}px)`; q.el.style.opacity = q.ln.style.opacity = q.dt.style.opacity = alpha; q.el.style.visibility = 'visible';
+      q.ln.setAttribute('d', `M${clamp(X, x + 6, x + q.w - 6)} ${clamp(Y, y + 6, y + q.h - 6)}L${X} ${Y}`); q.dt.setAttribute('cx', X); q.dt.setAttribute('cy', Y);
     }
     for (; i < pins.length; i++) { const q = pins[i]; q.el.style.visibility = 'hidden'; q.ln.style.opacity = q.dt.style.opacity = 0; }
   };
@@ -225,27 +278,28 @@ async function start() {
   let last = performance.now(), left = 0, clock = 0, heard = null, st = null, was = '';
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now; const zone = where(); if (!zone) { if (was) { label([], 0); was = ''; } return; }
-    const mode = zone.dataset.mode; clock += dt; let t = 0, back = 0, casters = false, tip = 0, roll = 0, floorA = 1, set = [], alpha = 0, screenT = 0;
+    const mode = zone.dataset.mode; clock += dt; let t = 0, back = 0, casters = false, tip = 0, roll = 0, floorA = 1, set = [], alpha = 0, view, screenT = 0;
     if (jump) jump.t += dt; const up = height(), rock = jump ? (jump.drop ? (jump.t > .5 ? Math.exp(-(jump.t - .5) * 3) * Math.sin((jump.t - .5) * 13) * .1 : 0) : Math.sin(jump.t / .55 * Math.PI * 2) * .05) : 0;
     const g = still.matches ? 0 : 1 - Math.exp(-dt * 4); eye.x = Math.abs(eye.gx - eye.x) < .002 ? eye.gx : mix(eye.x, eye.gx, g); eye.y = Math.abs(eye.gy - eye.y) < .002 ? eye.gy : mix(eye.y, eye.gy, g);
     if (mode !== was) { was = mode; drawn = ''; if (mode === 'balance') { bot.log = []; } }
-    const sx = narrow ? 0 : .19, sy = narrow ? .215 : 0;
+    if (!cams) { measure(); drawn = ''; }
     if (mode === 'hero' || mode === 'apart') {
       const goal = mode === 'hero' ? 0 : step(); st = st == null || still.matches || Math.abs(goal - st) > 2 ? goal : mix(st, goal, 1 - Math.exp(-dt * 9)); if (Math.abs(st - goal) < .0005) st = goal; t = st;
-      back = ease((t - 7.1) / .8); const sway = still.matches || t > .6 ? 0 : (1 - ease(t / .5)) * (mode === 'hero' ? 1 : .6); tip = sway * (Math.sin(clock * 1.7) * .028 + Math.sin(clock * 2.9 + 1) * .012); roll = sway * Math.sin(clock * 1.7 - .5) * 5; screenT = tip;
-      const i = Math.min(Math.floor(t), VIEWS.length - 2), f = ease(t - i), A = VIEWS[i], B = VIEWS[i + 1], c = A.map((a, k) => mix(a, B[k], f)); if (narrow) c[2] *= 1 + .12 * clamp(t) + .22 * ease((t - 4) / .8) * (1 - ease((t - 6) / .8)); const near0 = 1 - clamp(t * 2); c[0] -= eye.x * 12 * near0; c[1] += eye.y * 5 * near0; aim(...c, sx, sy);
-      casters = t > 4.15 && back < .6; floorA = 1 - ease((t - 4.05) / .25) + back; const near = Math.round(t); if (near !== heard) { if (heard != null && mode === 'apart') sfx('part'); heard = near; } set = LABELS[near] || []; alpha = clamp(1 - Math.abs(t - near) * 3.2 + .35);
+      back = backAt(t); const sway = still.matches || t > .6 ? 0 : (1 - ease(t / .5)) * (mode === 'hero' ? 1 : .6); tip = sway * (Math.sin(clock * 1.7) * .028 + Math.sin(clock * 2.9 + 1) * .012); roll = sway * Math.sin(clock * 1.7 - .5) * 5; screenT = tip;
+      const i = Math.min(Math.floor(t), VIEWS.length - 2), f = ease(t - i), A = cams.steps[i], B = cams.steps[i + 1], c = A.map((a, k) => mix(a, B[k], f)); const near0 = 1 - clamp(t * 2); c[0] -= eye.x * 12 * near0; c[1] += eye.y * 5 * near0; view = c;
+      casters = withCasters(t); floorA = 1 - ease((t - 4.05) / .25) + back; const near = Math.round(t); if (near !== heard) { if (heard != null && mode === 'apart') sfx('part'); heard = near; } if (LABELS[near]?.length && mode === 'apart') set = plans[near] ??= plan(near); alpha = clamp(1 - Math.abs(t - near) * 3.2 + .35);
       if (mode === 'hero') alpha = 0;
     } else if (mode === 'balance') {
-      left += dt; while (left > 1 / 480) { tick(1 / 480); left -= 1 / 480; } tip = bot.th; roll = bot.x * 1000; aim(62, 10, 490, 58, roll * .85, sx, sy); screenT = tip;
+      left += dt; while (left > 1 / 480) { tick(1 / 480); left -= 1 / 480; } tip = bot.th; roll = bot.x * 1000; { const b = cams.balance; view = [62, 10, b[0], b[1], b[2], b[3] + roll * .85, b[4], b[5]]; } screenT = tip;
       bot.log.push([clock, bot.th]); while (bot.log[0][0] < clock - 6) bot.log.shift();
       $('#trace').innerHTML = `<path d="M0 55H400" stroke="#161616" stroke-opacity=".3" vector-effect="non-scaling-stroke"/><path d="M${bot.log.map(([a, b]) => `${(400 - (clock - a) / 6 * 400).toFixed(1)} ${(55 - b / .2094 * 48).toFixed(1)}`).join('L')}" fill="none" stroke="#2150a0" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
       $('#tilt').textContent = (bot.th * 57.3).toFixed(1).replace('-0.0', '0.0'); $('#moved').textContent = Math.round(bot.x * 100) || 0;
     } else {
       look.open = still.matches ? look.goal : mix(look.open, look.goal, 1 - Math.exp(-dt * 8)); if (Math.abs(look.open - look.goal) < .001) look.open = look.goal; const o = mode === 'paint' ? 0 : look.open; t = 7; back = 1 - o; casters = mode === 'look' && $('#cast').checked; floorA = 1 - ease(o * 5);
-      aim(look.yaw, look.pitch, mix(430, 1130, o), mix(58, 74, o), mix(0, 60, o), sx, sy);
+      view = [look.yaw, look.pitch, ...(mode === 'paint' ? cams.paint : cams.look.map((a, k) => mix(a, cams.open[k], o)))];
     }
     if (mode !== 'balance') tip += rock;
+ aim(...view);
     const sign = [mode, up, eye.x, eye.y, t, back, tip, roll, casters, look.pick, look.yaw, look.pitch, W, H, alpha].join(); if (sign === drawn) return; drawn = sign;
     place(t, back); lean.rotation.x = tip; rig.position.y = -roll; rig.position.z = up; const spin = roll / 22; // forward is minus y in the design
     for (const [id, p] of Object.entries(parts)) {

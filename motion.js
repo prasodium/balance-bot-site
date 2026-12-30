@@ -18,6 +18,6 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
   // How far down the page you are, and which section the menu should mark
   const bar = document.createElement('i'); bar.id = 'far'; bar.setAttribute('aria-hidden', 'true'); document.body.append(bar);
   const links = all('nav a[href^="#"]').map(a => [a, document.querySelector(a.hash)]).filter(x => x[1]); let due = false;
-  const scrolled = () => { due = false; bar.style.transform = `scaleX(${scrollY / Math.max(1, root.scrollHeight - innerHeight)})`; let on = null; for (const [a, s] of links) if (s.getBoundingClientRect().top < innerHeight * .5) on = a; for (const [a] of links) a.classList.toggle('here', a === on); };
+  const scrolled = () => { due = false; const end = scrollY + innerHeight > root.scrollHeight - 60; for (const e of all('.rise:not(.in)')) if (end || e.getBoundingClientRect().bottom < 0) { seen.unobserve(e); e.classList.add('in'); } /* jumped past it, or at the very end */ bar.style.transform = `scaleX(${scrollY / Math.max(1, root.scrollHeight - innerHeight)})`; let on = null; for (const [a, s] of links) if (s.getBoundingClientRect().top < innerHeight * .5) on = a; for (const [a] of links) a.classList.toggle('here', a === on); };
   addEventListener('scroll', () => { if (!due) { due = true; requestAnimationFrame(scrolled); } }, { passive: true }); scrolled();
 }

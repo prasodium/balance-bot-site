@@ -22,7 +22,7 @@
 <header>
   <a class="brand" href="#top">Balance bot</a>
   <nav aria-label="Sections">
-    <a href="#apart">Parts</a><a href="#balance">Balance</a><a href="#brain">Brain</a><a href="#look">3D view</a><a href="#colors">Colors</a><a href="#build">Build</a>
+    <a href="#apart">Parts</a><a href="#balance">Balance</a><a href="#brain">Brain</a><a href="#look">3D view</a><a href="#colors">Colors</a><a href="#build">Build</a><a href="#maker">About</a>
     <a class="buy" href="buy.html">Buy</a><a class="git" href="https://github.com/prasodium/balance-bot">GitHub</a>
   </nav>
 </header>
@@ -30,6 +30,7 @@
 <main>
 <section class="hero three" id="top" data-mode="hero">
   <div class="intro">
+    <a class="open" href="#maker"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Open source: build her yourself</a>
     <h1>A little robot that stands on two wheels</h1>
     <p>She feels which way she's falling and drives under it, 200 times a second. She fits in your hand, prints on a small 3D printer, and a small neural network helps her balance.</p>
     <p class="go"><a class="btn" href="#apart">Take her apart</a><a class="btn plain" href="#build">Get the files</a></p>
@@ -120,7 +121,7 @@
 
 <section class="band blue" id="build">
   <h2>Build your own</h2>
-  <p>Everything is free to look at on GitHub: 3D files, wiring, program and simulator.</p>
+  <p>She's open source. The 3D files, wiring, program and simulator are all on GitHub.</p>
   <ul class="files">
     <li><a href="https://github.com/prasodium/balance-bot/tree/main/design/print"><b>Print files</b><span>Three plates for a Bambu Lab A1 mini, and an STL of each part. PETG, no supports.</span></a></li>
     <li><a href="https://github.com/prasodium/balance-bot/blob/main/docs/parts.md"><b>Parts list</b><span>Every board, screw, fuse and resistor to buy.</span></a></li>
@@ -133,6 +134,16 @@
   <ol class="order"><li>Measure your own parts</li><li>Print the motor cradle and try both motors in it</li><li>Print the rest</li><li>Wire and test the board with no ESP32 in it</li><li>Build the body</li><li>Load the program and check the directions</li><li>Drive her as a car</li><li>Let her balance</li></ol>
 </section>
 
+
+<section class="band white" id="maker">
+  <h2>Made by prasodium</h2>
+  <div class="cols three-up">
+    <div><h3>The developer</h3><p>Balance bot is designed and developed by prasodium: the body, the wiring, the balancing program, the small neural network, the simulator and this website.</p></div>
+    <div><h3>An open source project</h3><p>Nothing about her is hidden. Read how she works, print her parts, change her and build one of your own. If you'd rather not collect the parts, you can <a href="buy.html">order them as a kit</a>.</p></div>
+    <div><h3>Help make her better</h3><p>The design is a first draft and still improving. Found a mistake, or have an idea? <a href="https://github.com/prasodium/balance-bot/issues">Tell the developer on GitHub</a>.</p></div>
+  </div>
+  <p class="go"><a class="btn" href="https://github.com/prasodium">prasodium on GitHub</a><a class="btn plain" href="https://github.com/prasodium/balance-bot">Robot files</a><a class="btn plain" href="https://github.com/prasodium/balance-bot-site">Website code</a></p>
+</section>
 </main>
 <footer class="band black"><p>Balance bot</p><p><a href="https://github.com/prasodium/balance-bot">Robot files</a> <a href="#top">Back to the top</a></p><p class="small">3D view made with <a href="assets/vendor/three-LICENSE.txt">three.js</a>. Type: <a href="assets/fonts/Fredoka-LICENSE.txt">Fredoka</a> and <a href="assets/fonts/Figtree-LICENSE.txt">Figtree</a>.</p></footer>
 <noscript><style>#load{display:none}</style></noscript>

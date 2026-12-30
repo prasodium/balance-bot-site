@@ -33,7 +33,7 @@ Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, b
 | `assets/vendor/`, `assets/fonts/` | three.js and the two typefaces, with their licenses |
 | `tools/export_model.py` | Turns a part export of the 3D design into `assets/model/` |
 
-In `main.js`, `MOVES` says how far each part travels and in which step, and `VIEWS` holds the camera for each step.
+In `main.js`, `MOVES` says how far each part travels and in which step, and `VIEWS` holds the camera angle for each step. `measure` works out the distance, so that she fills the free part of any screen, and `plan` finds the spots for the pointers and names.
 
 ## Colors, price and orders
 
