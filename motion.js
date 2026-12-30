@@ -21,3 +21,14 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
   const scrolled = () => { due = false; const end = scrollY + innerHeight > root.scrollHeight - 60; for (const e of all('.rise:not(.in)')) if (end || e.getBoundingClientRect().bottom < 0) { seen.unobserve(e); e.classList.add('in'); } /* jumped past it, or at the very end */ bar.style.transform = `scaleX(${scrollY / Math.max(1, root.scrollHeight - innerHeight)})`; let on = null; for (const [a, s] of links) if (s.getBoundingClientRect().top < innerHeight * .5) on = a; for (const [a] of links) a.classList.toggle('here', a === on); };
   addEventListener('scroll', () => { if (!due) { due = true; requestAnimationFrame(scrolled); } }, { passive: true }); scrolled();
 }
+
+// The menu button on phones. Without this script the two main links simply stay in the bar
+{
+  const head = document.querySelector('header'), nav = head.querySelector('nav');
+  if (nav.children.length > 3) {
+    const buy = nav.querySelector('.buy').cloneNode(true), b = document.createElement('button'), set = open => { head.classList.toggle('shown', open); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Close' : 'Menu'; };
+    nav.id = 'nav'; buy.classList.add('quick'); b.type = 'button'; b.id = 'menu'; b.setAttribute('aria-controls', 'nav'); head.classList.add('menu'); nav.before(buy, b); set(false);
+    b.onclick = () => set(!head.classList.contains('shown')); nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+    addEventListener('pointerdown', e => { if (!head.contains(e.target)) set(false); }); addEventListener('keydown', e => { if (e.key === 'Escape' && head.classList.contains('shown')) { set(false); b.focus(); } });
+  }
+}

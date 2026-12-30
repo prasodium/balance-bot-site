@@ -73,4 +73,4 @@ const b = document.createElement('button'); b.id = 'sound'; b.type = 'button';
 b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 const mark = () => { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', 'Sound'); b.title = on ? 'Sound is on' : 'Sound is off'; }; mark();
 b.onclick = () => { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch { } mark(); if (on) start(); tell(); if (out) out.gain.setTargetAtTime(on ? .55 : 0, ctx.currentTime, .01); if (on) play('on'); };
-document.querySelector('header nav').before(b);
+document.querySelector('header .quick, header nav').before(b);

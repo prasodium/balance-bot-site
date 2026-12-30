@@ -68,17 +68,18 @@ const PARTS = [
 {
   const T = [['Stand still for 10 seconds', 300, 300], ['Get up from a paw', 300, 300], ['Recover from a 0.2 m/s knock', 295, 300], ['Recover from a 0.4 m/s knock', 149, 275], ['Drive at 0.25 m/s', 276, 295]];
   $('#bars').innerHTML = T.map(([n, p, c]) => `<div><h4>${n}</h4>${[['PID', p, '#fff'], ['CNN', c, '#ffb0cd']].map(([k, v, h]) => `<div class="bar"><span>${k}</span><div><i style="width:${v / 3}%;background:${h}"></i></div><b>${v}</b></div>`).join('')}</div>`).join('');
-  let s = ''; const col = (x, n, r, gap, fill) => Array.from({ length: n }, (_, i) => { const y = 150 + (i - (n - 1) / 2) * gap; s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`; return y; });
-  const link = (x1, a, x2, b) => { for (const p of a) for (const q of b) s += `<path d="M${x1} ${p}L${x2} ${q}" stroke="#fff" stroke-opacity=".16"/>`; };
-  const sig = ['Tilt', 'Turning speed', 'Distance from spot', 'Speed error', 'Last command'], ys = sig.map((_, i) => 70 + i * 40);
-  sig.forEach((n, r) => { s += `<text x="150" y="${ys[r] + 5}" text-anchor="end">${n}</text>`; for (let i = 0; i < 16; i++) s += `<rect x="${164 + i * 15}" y="${ys[r] - 6}" width="12" height="12" rx="3" fill="#ffb0cd" opacity="${(.25 + .75 * i / 15).toFixed(2)}"/>`; });
-  const Y = (n, g) => Array.from({ length: n }, (_, i) => 150 + (i - (n - 1) / 2) * g);
-  link(404, ys, 520, Y(8, 26)); link(520, Y(8, 26), 670, Y(8, 26)); link(670, Y(8, 26), 820, Y(16, 16)); link(820, Y(16, 16), 960, [150]);
-  col(520, 8, 9, 26, '#fff'); col(670, 8, 9, 26, '#fff'); col(820, 16, 6, 16, '#fff'); col(960, 1, 17, 0, '#ffb0cd');
-  [[284, 'Last 16 moments'], [520, '8 filters'], [670, '8 filters'], [820, '16 neurons'], [1010, 'Motor correction']].forEach(([x, t]) => s += `<text x="${x}" y="316" text-anchor="middle">${t}</text>`);
-  const hop = (x1, a, x2, b, d) => { for (let i = 0; i < 6; i++) s += `<path class="spark" style="animation-delay:${(d + (i % 3) * .7).toFixed(2)}s" pathLength="100" d="M${x1} ${a[i * 5 % a.length]}L${x2} ${b[(i * 3 + 1) % b.length]}"/>`; };
-  hop(404, ys, 520, Y(8, 26), 0); hop(520, Y(8, 26), 670, Y(8, 26), .35); hop(670, Y(8, 26), 820, Y(16, 16), .7); hop(820, Y(16, 16), 960, [150], 1.05);
-  $('#net').innerHTML = `<g font-size="16" fill="#fff" font-family="Figtree,sans-serif">${s}</g>`;
+  const sig = ['Tilt', 'Turning speed', 'Distance from spot', 'Speed error', 'Last command'], tall = matchMedia('(max-width:700px)');
+  const net = () => { // left to right on a wide screen, top to bottom on a phone. Each layer is a list of points
+    const up = tall.matches, dot = up ? 13 : 15, box = up ? 10.5 : 12, row = (n, gap, along) => Array.from({ length: n }, (_, i) => { const a = (up ? 240 : 150) + (i - (n - 1) / 2) * gap; return up ? [a, along] : [along, a]; });
+    let s = ''; const text = (x, y, t, side) => { s += `<text x="${x}" y="${y}" text-anchor="${side}">${t}</text>`; }, line = (a, b, more) => { s += `<path ${more} d="M${a}L${b}"/>`; };
+    sig.forEach((n, r) => { const y = up ? 14 + r * 24 : 70 + r * 40; text(up ? 0 : 150, y + 5, n, up ? 'start' : 'end'); for (let i = 0; i < 16; i++) s += `<rect x="${(up ? 137 : 164) + i * dot}" y="${y - box / 2}" width="${box}" height="${box}" rx="3" fill="#ffb0cd" opacity="${(.25 + .75 * i / 15).toFixed(2)}"/>`; });
+    const L = up ? [row(5, 45, 122), row(8, 27, 192), row(8, 27, 262), row(16, 13.6, 332), row(1, 0, 396)] : [row(5, 40, 404), row(8, 26, 520), row(8, 26, 670), row(16, 16, 820), row(1, 0, 960)], R = [0, 9, 9, up ? 5 : 6, 17];
+    for (let k = 1; k < 5; k++) for (const a of L[k - 1]) for (const b of L[k]) line(a, b, 'stroke="#fff" stroke-opacity=".16"');
+    L.forEach((l, k) => { if (k) for (const [x, y] of l) s += `<circle cx="${x}" cy="${y}" r="${R[k]}" fill="${k === 4 ? '#ffb0cd' : '#fff'}"/>`; });
+    ['8 filters', '8 filters', '16 neurons', 'Motor correction'].forEach((t, i) => up ? text(0, L[i + 1][0][1] + 5, t, 'start') : text([520, 670, 820, 1010][i], 316, t, 'middle')); if (!up) text(284, 316, 'Last 16 moments', 'middle');
+    for (let k = 1; k < 5; k++) for (let i = 0; i < 6; i++) line(L[k - 1][i * 5 % L[k - 1].length], L[k][(i * 3 + 1) % L[k].length], `class="spark" style="animation-delay:${((k - 1) * .35 + (i % 3) * .7).toFixed(2)}s" pathLength="100"`);
+    $('#net').setAttribute('viewBox', up ? '0 0 360 416' : '0 0 1120 330'); $('#net').innerHTML = `<g font-size="${up ? 14.5 : 16}" fill="#fff" font-family="Figtree,sans-serif">${s}</g>`;
+  }; net(); tall.addEventListener('change', net);
 }
 
 // ---------- 3D ----------
@@ -127,8 +128,11 @@ async function start() {
   const show = (a, b, c) => { const s = a + b + c; if (s === shown) return; shown = s; cx.fillStyle = '#07121d'; cx.fillRect(0, 0, 512, 256); cx.fillStyle = '#bfe6ff'; cx.font = '700 66px Arial, sans-serif'; cx.fillText(a, 10, 66); cx.font = '54px Arial, sans-serif'; cx.fillText(b, 10, 150); cx.fillText(c, 10, 232); tex.needsUpdate = true; };
 
   // ---------- State ----------
-  let cams = null, plans = {}, W = 0, H = 0, narrow = false, drawn = '';
-  const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; narrow = W <= 900 || W < H; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); drawn = ''; cams = null; plans = {}; };
+  let cams = null, plans = {}, W = 0, H = 0, S = 0, narrow = false, drawn = '';
+  // A phone's address bar comes and goes while scrolling. The canvas is as tall as the screen without the bar, and S is the height that is always free, so nothing is resized or moves then
+  const stacked = matchMedia('(orientation:portrait),(max-width:900px) and (min-height:501px)'); // the same rule as in style.css
+  const least = document.createElement('i'); least.className = 'least'; document.body.append(least);
+  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight, s = least.offsetHeight || h; if (w === W && h === H && s === S) return; W = w; H = h; S = Math.min(s, h); narrow = stacked.matches; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); drawn = ''; cams = null; plans = {}; };
   addEventListener('resize', size); size();
   const zones = [...document.querySelectorAll('.three')], apart = $('#apart'), cards = [...apart.children];
   const where = () => { let best = null, top = 0; for (const z of zones) { const r = z.getBoundingClientRect(), v = Math.min(r.bottom, H) - Math.max(r.top, 0); if (v > top) { top = v; best = z; } } return best; };
@@ -195,8 +199,8 @@ async function start() {
   };
   // The free part of the screen: beside the text, or above it on a phone
   const room = (box, side = 0) => {
-    const edge = Math.max(W * .05, 16), top = narrow ? 64 : 78;
-    if (narrow) { const y1 = box ? clamp(H - box.offsetHeight - 26, H * .3, H * .7) : H * .55; return [12 + side, top, W - 12 - side, y1]; }
+    const edge = Math.max(W * .05, 16), top = narrow ? 70 : H < 501 ? 62 : 78;
+    if (narrow) { const y1 = box ? clamp(S - box.offsetHeight - 26, S * .3, S * .7) : S * .55; return [12 + side, top, W - 12 - side, y1]; }
     return [edge + (box ? box.offsetWidth : 430) + 30 + side, top, W - 28 - side, H - 26];
   };
   const rest = () => { for (const p of Object.values(parts)) p.g.quaternion.identity(); lean.rotation.x = 0; rig.position.set(0, 0, 0); for (const p of Object.values(parts)) if (p.wheel) p.g.rotation.x = 0; };
@@ -234,7 +238,7 @@ async function start() {
     const at = (x, y) => x < 0 || y < 0 || x >= gw || y >= gh ? 0 : px[((gh - 1 - y) * gw + x) * 4], sum = new Uint32Array((gw + 1) * (gh + 1)); // sum: how many covered pixels are above and left
     for (let y = 0; y < gh; y++) for (let x = 0, line = 0; x < gw; x++) { line += at(x, y) ? 1 : 0; sum[(y + 1) * (gw + 1) + x + 1] = sum[y * (gw + 1) + x + 1] + line; }
     const covered = (x0, y0, x1, y1) => { [x0, x1] = [x0, x1].map(a => clamp(Math.round(a / G), 0, gw)); [y0, y1] = [y0, y1].map(a => clamp(Math.round(a / G), 0, gh)); const w = gw + 1; return (sum[y1 * w + x1] - sum[y0 * w + x1] - sum[y1 * w + x0] + sum[y0 * w + x0]) / Math.max(1, (x1 - x0) * (y1 - y0)); };
-    const out = [], R = room(box); let left = narrow ? 8 : R[0] - 14, right = W - 10, top = narrow ? 62 : 74, bottom = narrow ? R[3] + 8 : H - 14;
+    const out = [], R = room(box); let left = narrow ? 8 : R[0] - 14, right = W - 10, top = narrow ? 66 : 74, bottom = narrow ? R[3] + 8 : H - 14;
     for (const [id, text] of names) {
       const me = ids.indexOf(id) + 1, own = []; let mx = 0, my = 0;
       for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) if (at(x, y) === me) { own.push([x, y]); mx += x; my += y; } if (own.length < 3) continue; mx /= own.length; my /= own.length;
@@ -309,7 +313,7 @@ async function start() {
   let last = performance.now(), left = 0, clock = 0, heard = null, lying = false, level = 0, turned = look.yaw, st = null, was = '';
   // On a phone the text is below her. It fades away as it starts to move up, so it never covers her
   const texts = [$('#top'), ...cards, ...document.querySelectorAll('.tall')].map(e => [e, e.querySelector('.intro,.pane') || e.firstElementChild, '']);
-  const fade = () => { for (const q of texts) { const up = narrow ? H - 24 - q[1].getBoundingClientRect().bottom : 0, o = clamp(1 - up / 80).toFixed(2); if (o === q[2]) continue; q[2] = o; q[0].style.opacity = o === '1.00' ? '' : o; q[0].style.visibility = o === '0.00' ? 'hidden' : ''; } };
+  const fade = () => { for (const q of texts) { const up = narrow ? innerHeight - 24 - q[1].getBoundingClientRect().bottom : 0, o = clamp(1 - up / 80).toFixed(2); if (o === q[2]) continue; q[2] = o; q[0].style.opacity = o === '1.00' ? '' : o; q[0].style.visibility = o === '0.00' ? 'hidden' : ''; } };
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now; fade(); const zone = where(); if (!zone) { if (was) { sfx('motor:0'); label([], 0); was = ''; } return; }
     const mode = zone.dataset.mode; clock += dt; let t = 0, back = 0, casters = false, tip = 0, roll = 0, floorA = 1, set = [], alpha = 0, view, screenT = 0;

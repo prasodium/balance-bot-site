@@ -30,7 +30,7 @@ Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, b
 | `motion.js` | Movement on both pages. Off for people who ask for less motion |
 | `build-steps.js` | The building steps: what goes in, from where, and the text. Placing and screwing only, with a link to the matching step of the robot's `docs/build.md` |
 | `main.js` | The 3D view, the scroll animation, the push demo and the parts list |
-| `assets/model/` | The robot's 63 parts, from the real 3D design |
+| `assets/model/` | The robot's 62 parts, from the real 3D design |
 | `assets/vendor/`, `assets/fonts/` | three.js and the two typefaces, with their licenses |
 | `tools/export_model.py` | Turns a part export of the 3D design into `assets/model/` |
 
