@@ -8,7 +8,7 @@ const BOARD = ['pcb', 'imu', 'driver', 'converter', 'capacitor', 'motor_fuses', 
 const CRADLE = ['keel', 'bumper_nuts', 'motor'], FRAME = ['body', 'motor_nuts', 'band_nuts'];
 const FACE = ['mask', 'oled', 'sensor', 'clip', 'clip_left', 'goggles', 'clip_nuts', 'clip_screws', 'button', 'light'];
 const C14 = [...FRAME, ...CRADLE, 'motor_screws'], C15 = [...C14, 'wheel'], C16 = [...C15, 'switch'], C17 = [...C16, ...BOARD], C24 = [...C17, 'esp32'];
-const C25 = [...C24, 'holder'], C26 = [...C25, 'face_nuts', ...FACE, 'face_screws'], C27 = [...C26, 'cell', 'clamp', 'band_screws', 'strap'], C28 = [...C27, 'bow'], ALL = [...C28, 'bumpers', 'bumper_screws', 'fuse_main', 'fuse_middle'];
+const C25 = [...C24, 'holder'], C26 = [...C25, 'face_nuts', ...FACE, 'face_screws'], C27 = [...C26, 'cell', 'clamp', 'band_screws', 'strap'], C28 = [...C27, 'bow'], ALL = [...C28, 'bumpers', 'bumper_screws', 'fuse_main'];
 export const STEPS = [
   { guide: 11, part: 'The body', title: 'Put the nuts in the frame', text: 'Four go in the hex seats of the lower floor and two in the sides at the top. A tiny dab of glue holds each one.', view: [24, 26], have: ['body'], add: [[['motor_nuts', [0, -52, 0], 'M3 nut', [0, 0, 3]]], [['band_nuts', [0, -40, 0], 'M3 nut']]] },
   { guide: 12, part: 'The body', title: 'Put two nuts in the cradle', text: 'Push one into each slot from the wheel side, at opposite corners. The paws screw into them later.', view: [30, 30], have: ['keel'], add: [[['bumper_nuts[0]', [30, 0, 0], 'M3 nut'], ['bumper_nuts[1]', [-30, 0, 0], 'M3 nut']]] },

@@ -12,7 +12,7 @@ const sfx = name => dispatchEvent(new CustomEvent('sfx', { detail: name })); // 
 // Each part moves [right, forward, up] in mm, during step n of the scroll
 const MOVES = {
   bow: [0, 0, 90, 1], band_screws: [0, 0, 77, 1], clamp: [0, 0, 62, 1], strap: [0, 0, 49, 1], band_nuts: [0, 0, 50, 1],
-  cell: [0, 0, 38, 2], holder: [0, 0, 25, 2], fuse_main: [0, 0, 15, 2], fuse_middle: [0, 0, 15, 2], switch: [0, -32, 0, 2], protection: [0, -36, 0, 2],
+  cell: [0, 0, 38, 2], holder: [0, 0, 25, 2], fuse_main: [0, 0, 15, 2], switch: [0, -32, 0, 2], protection: [0, -36, 0, 2],
   clip_screws: [0, 125, 0, 3], goggles: [0, 110, 0, 3], face_screws: [0, 103, 0, 3], button: [0, 95, 0, 3], mask: [0, 90, 0, 3], sensor: [0, 71, 0, 3], oled: [0, 71, 0, 3], light: [0, 71, 0, 3], clip: [0, 64, 0, 3], clip_left: [0, 64, 0, 3], clip_nuts: [0, 55, 0, 3], face_nuts: [0, 53, 0, 3],
   esp32: [0, 50, 34, 4], capacitor: [0, 50, 10, 4], driver: [0, 50, 10, 4], converter: [0, 50, 10, 4], imu: [0, 50, 10, 4], motor_fuses: [0, 50, 10, 4], pcb: [0, 50, -3, 4],
   bumper_nuts: [0, 0, -36, 5], bumpers: [0, 0, -64, 5], bumper_screws: [0, 0, -76, 5], caster_screws: [0, 0, -52, 5], caster: [0, 0, -82, 5],
@@ -54,7 +54,7 @@ const PARTS = [
   ['Motor fuses', ['motor_fuses[0]', 'motor_fuses[1]'], 'Bought, 2 pieces', 'Resettable. A backup if a motor stays blocked.'],
   ['18650 cells', ['cell[0]', 'cell[1]'], 'Bought, 2 pieces', 'About 8.4 V together when full. Charge them outside the robot.'],
   ['Battery holder', ['holder'], 'Bought', 'Takes both cells side by side. It drops between low ribs on the upper floor.'],
-  ['Battery fuses', ['fuse_main', 'fuse_middle'], 'Bought, 3 A and 0.5 A', 'Sit right at the holder and protect the wires after them.'],
+  ['Battery fuse', ['fuse_main'], 'Bought, 3 A', 'Sits right at the holder and protects the red wire after it.'],
   ['Protection board', ['protection'], 'Bought, for 2 cells', 'Meant to cut off if the cells are drained too far or shorted.'],
   ['Battery strap', ['strap'], 'Bought', 'A second hold on the cells.'],
   ['Switch', ['switch'], 'Bought', 'Clicks in at the back.'],
