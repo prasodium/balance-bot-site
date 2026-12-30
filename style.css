@@ -26,6 +26,8 @@ nav a{padding:10px 12px;font-weight:600;font-size:15px;min-height:44px;display:f
 .intro{width:min(46%,600px)}.intro p{font-size:19px}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin:1.2em 0}
 .btn{font:600 17px/1.2 Figtree,sans-serif;min-height:48px;padding:13px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer}
+@view-transition{navigation:auto}
+.btn,nav a,.step button,.pick label,#list button{transition:background .18s,color .18s,border-color .18s,transform .18s cubic-bezier(.3,1.6,.6,1)}.btn:active,.step button:active{transform:scale(.94)}
 .btn:hover{background:var(--blue);border-color:var(--blue)}.btn.plain{background:#fff;color:var(--ink)}.btn.plain:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 .load{font-size:15px!important;min-height:1.6em}
 article{min-height:135vh;display:flex;align-items:center;padding:0 var(--side)}
@@ -91,3 +93,26 @@ footer p{margin:0 0 .6em}footer p:first-child{font:600 28px Fredoka,sans-serif}f
 .shop summary{font-weight:600;min-height:44px;display:list-item;padding:9px 0;cursor:pointer}.shop details ul{margin:0 0 8px;padding-left:1.2em;font-size:15px}.shop details{border-top:1px solid #1616162b}.shop details p{margin:0}
 @media(max-width:900px){.shop main{grid-template-columns:minmax(0,1fr)}}
 @media print{header,footer,.shop form,.shop .top,.sheet .go,.sheet .screen{display:none!important}.shop,.shop main{background:#fff;display:block;padding:0}.sheet{padding:0}}
+
+/* Movement: motion.js adds .moves only when people haven't asked for less motion */
+.word{display:inline-block}
+.spark{display:none}
+#far{position:fixed;z-index:6;left:0;top:0;width:100%;height:4px;background:var(--ink);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+nav a.here{box-shadow:inset 0 -3px var(--ink)}
+.moves .word{animation:word .7s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*60ms + 80ms)}
+.moves .intro p{animation:up .6s ease-out .55s backwards}.moves .intro .go{animation-delay:.7s}
+.moves .rise{opacity:0;transform:translateY(34px)}
+.moves .rise.in{opacity:1;transform:none;transition:opacity .5s ease-out,transform .7s cubic-bezier(.2,1.25,.4,1);transition-delay:calc(var(--i,0)*70ms)}
+.moves .bar i{transform:scaleX(0);transform-origin:0 0}.moves .in .bar i{transform:none;transition:transform .9s cubic-bezier(.2,.8,.3,1) .15s}
+.moves .spark{display:inline;fill:none;stroke:var(--pink);stroke-width:3;stroke-linecap:round;stroke-dasharray:14 186;stroke-dashoffset:14;animation:spark 2.1s linear infinite paused}.moves .net.in .spark{animation-play-state:running}
+.moves .btn:hover{transform:translateY(-2px)}.moves .btn:active{transform:scale(.94)}
+.moves .files a b{transition:transform .25s ease-out}.moves .files a:hover b{transform:translateX(8px)}
+.moves #paint i{transition:transform .25s cubic-bezier(.3,1.8,.5,1)}.moves #paint label:hover i{transform:scale(1.12)}.moves #paint :checked+i{animation:pop .35s ease-out}
+.moves .pop{animation:pop .35s ease-out}.moves .bump td:last-child{animation:pop .35s ease-out;transform-origin:100% 50%}.moves .new td{animation:row .4s ease-out}.moves .sent{animation:up .5s cubic-bezier(.2,1.5,.4,1)}.moves #parts:not([hidden]) .part{animation:up .4s ease-out backwards}
+@keyframes word{from{opacity:0;transform:translateY(.6em) rotate(5deg)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes row{from{opacity:0;transform:translateX(-14px)}}
+@keyframes pop{40%{transform:scale(1.18)}}
+@keyframes spark{to{stroke-dashoffset:-186}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.btn,nav a,.step button{transition:none}.btn:active{transform:none}}
+@media print{.moves .rise{opacity:1;transform:none}#far{display:none}}

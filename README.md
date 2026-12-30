@@ -26,6 +26,7 @@ Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, b
 | `buy.html`, `buy.js` | The buying page and its quotation |
 | `shop.js` | Colors, price and where orders go |
 | `style.css` | The look |
+| `motion.js` | Movement on both pages. Off for people who ask for less motion |
 | `main.js` | The 3D view, the scroll animation, the push demo and the parts list |
 | `assets/model/` | The robot's 63 parts, from the real 3D design |
 | `assets/vendor/`, `assets/fonts/` | three.js and the two typefaces, with their licenses |
@@ -48,4 +49,4 @@ Everything about selling is in `shop.js`: the filament colors, the price, the de
 
 While both are empty, `buy.html` says that orders aren't open. No payment is taken anywhere on the site.
 
-The robot is a draft that nobody has built yet, and the page says so. Keep that note until she has been tested.
+The robot is a draft that nobody has built yet, and `buy.html` says so. Keep that note until she has been tested.

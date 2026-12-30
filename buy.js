@@ -18,7 +18,7 @@ for (const [title, about, list] of PARTS) {
     const [id, name] = p, price = partPrice(p, colors), what = isExtra(p, colors) ? `${colors[p[4]]}, 25% extra` : p[3];
     const row = document.createElement('div'), text = document.createElement('span'), step = document.createElement('span'), n = Object.assign(document.createElement('input'), { type: 'number', id: 'n-' + id, min: 0, max: MAX, value: 0, inputMode: 'numeric' });
     n.setAttribute('aria-label', `How many: ${name}`); text.append(el('b', name)); if (what) text.append(Object.assign(el('span', what), { className: 'small' }));
-    const b = (t, d, say) => { const x = Object.assign(el('button', t), { type: 'button' }); x.setAttribute('aria-label', `${say} ${name}`); x.onclick = () => { n.value = count(id) + d; n.value = count(id); changed(); }; return x; };
+    const b = (t, d, say) => { const x = Object.assign(el('button', t), { type: 'button' }); x.setAttribute('aria-label', `${say} ${name}`); x.onclick = () => { n.value = count(id) + d; n.value = count(id); changed(); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }; return x; };
     step.className = 'step'; step.append(b('\u2212', -1, 'Remove one'), n, b('+', 1, 'Add one')); row.className = 'part'; row.append(text, Object.assign(el('span', money(price)), { className: 'cost' }), step); g.append(row);
   }
   $('#parts').append(g);
@@ -41,7 +41,8 @@ function draw() {
   const none = !rows.length, land = $('#country').value, ship = none ? 0 : !land || SHOP.askDelivery.includes(land) ? null : sum >= SHOP.freeFrom ? 0 : SHOP.delivery;
   if (none) rows.push(['Nothing chosen yet', money(0)]);
   if (!none) rows.push(['Delivery', ship === 0 ? 'Free' : land ? money(ship) : 'Choose your country']); rows.push([ship == null ? 'Total without delivery' : 'Total', money(sum + (ship ?? 0))]);
-  $('#rows').replaceChildren(...rows.map(([a, b], i) => { const r = document.createElement('tr'); if (i === rows.length - 1) r.className = 'sum'; r.append(el('td', a), el('td', b)); return r; }));
+  const before = new Map([...$('#rows').rows].map(r => [r.cells[0].textContent, r.cells[1].textContent]));
+  $('#rows').replaceChildren(...rows.map(([a, b], i) => { const r = document.createElement('tr'), old = before.get(a); if (i === rows.length - 1) r.className = 'sum' + (old != null && old !== b ? ' bump' : ''); else if (old == null && before.size) r.className = 'new'; r.append(el('td', a), el('td', b)); return r; }));
   // Say so when the whole package costs less than the parts chosen
   const dear = parts && sum > PACK && ITEMS.some(p => !count(p[0])); $('#tip').hidden = !dear; $('#tip').textContent = dear ? `The full package has every part and costs less: ${money(PACK)}.` : '';
   $('#parts').hidden = !parts; $('#many').hidden = parts; $('#qty').disabled = parts; const t = tints(); $('#tint').hidden = !t.length; [...$('#dots').children].forEach((li, i) => li.hidden = !t.includes(i));
@@ -66,7 +67,7 @@ $('#send').onclick = async () => {
   if (!quote) return; const said = $('#said'), b = $('#send');
   if (!SHOP.form) { location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent('Balance bot, quotation ' + quote.id)}&body=${encodeURIComponent(quote.text.replace(/\n/g, '\r\n'))}`; said.textContent = 'Your mail app should open with everything filled in. Press send there.'; return; }
   b.disabled = true; said.textContent = 'Sending';
-  try { const r = await fetch(SHOP.form, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ subject: 'Balance bot, quotation ' + quote.id, email: quote.email, message: quote.text }) }); if (!r.ok) throw r.status; said.textContent = 'Sent. The seller has your details and your quotation.'; }
+  try { const r = await fetch(SHOP.form, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ subject: 'Balance bot, quotation ' + quote.id, email: quote.email, message: quote.text }) }); if (!r.ok) throw r.status; said.textContent = 'Sent. The seller has your details and your quotation.'; said.classList.add('sent'); }
   catch { b.disabled = false; said.textContent = 'It didn\'t go through. Try again, or save the quotation as a PDF.'; }
 };
 // Colors changed on the other page, and the back button brought this one back as it was

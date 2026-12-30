@@ -74,6 +74,8 @@ const PARTS = [
   link(404, ys, 520, Y(8, 26)); link(520, Y(8, 26), 670, Y(8, 26)); link(670, Y(8, 26), 820, Y(16, 16)); link(820, Y(16, 16), 960, [150]);
   col(520, 8, 9, 26, '#fff'); col(670, 8, 9, 26, '#fff'); col(820, 16, 6, 16, '#fff'); col(960, 1, 17, 0, '#ffb0cd');
   [[284, 'Last 16 moments'], [520, '8 filters'], [670, '8 filters'], [820, '16 neurons'], [1010, 'Motor correction']].forEach(([x, t]) => s += `<text x="${x}" y="316" text-anchor="middle">${t}</text>`);
+  const hop = (x1, a, x2, b, d) => { for (let i = 0; i < 6; i++) s += `<path class="spark" style="animation-delay:${(d + (i % 3) * .7).toFixed(2)}s" pathLength="100" d="M${x1} ${a[i * 5 % a.length]}L${x2} ${b[(i * 3 + 1) % b.length]}"/>`; };
+  hop(404, ys, 520, Y(8, 26), 0); hop(520, Y(8, 26), 670, Y(8, 26), .35); hop(670, Y(8, 26), 820, Y(16, 16), .7); hop(820, Y(16, 16), 960, [150], 1.05);
   $('#net').innerHTML = `<g font-size="16" fill="#fff" font-family="Figtree,sans-serif">${s}</g>`;
 }
 
@@ -164,8 +166,8 @@ async function start() {
     }
     $('#paint').append(f); return f;
   });
-  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); $('#tag').textContent = `Full package in these colors: ${money(SHOP.price + colorExtra(coat))}`; }
-  coat.forEach((c, k) => paint(k, c));
+  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); if (ready) hopNow(); rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); $('#tag').textContent = `Full package in these colors: ${money(SHOP.price + colorExtra(coat))}`; }
+  let ready = false; coat.forEach((c, k) => paint(k, c)); ready = true;
   $('#mix').onclick = () => { const n = Object.keys(FILAMENT); coat.forEach((_, k) => paint(k, n[Math.floor(Math.random() * n.length)])); }; $('#classic').onclick = () => PRINTED.forEach((p, k) => paint(k, p[2]));
 
   const ray = new THREE.Raycaster(); let drag = null;
@@ -211,16 +213,26 @@ async function start() {
     for (; i < pins.length; i++) { const q = pins[i]; q.el.style.visibility = 'hidden'; q.ln.style.opacity = q.dt.style.opacity = 0; }
   };
 
+  // She drops in and lands when the page opens, hops when she gets a new color, and turns a little towards the pointer
+  let jump = null; const hopNow = () => { if (!still.matches) jump = { t: 0, drop: false }; }, eye = { x: 0, y: 0, gx: 0, gy: 0 };
+  if (!still.matches && scrollY < innerHeight * .5) jump = { t: 0, drop: true };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { eye.gx = e.clientX / innerWidth * 2 - 1; eye.gy = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
+  const height = () => { // mm above the floor
+    if (!jump) return 0; const t = jump.t; if (!jump.drop) { if (t > .55) { jump = null; return 0; } return t < .36 ? 16 * Math.sin(Math.PI * t / .36) : 4 * Math.sin(Math.PI * (t - .36) / .19); }
+    if (t < .5) return 170 * (1 - (t / .5) ** 2); if (t < .82) return 26 * Math.sin(Math.PI * (t - .5) / .32); if (t < 1) return 6 * Math.sin(Math.PI * (t - .82) / .18); if (t > 2) jump = null; return 0;
+  };
   let last = performance.now(), left = 0, clock = 0, st = null, was = '';
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now; const zone = where(); if (!zone) { if (was) { label([], 0); was = ''; } return; }
     const mode = zone.dataset.mode; clock += dt; let t = 0, back = 0, casters = false, tip = 0, roll = 0, floorA = 1, set = [], alpha = 0, screenT = 0;
+    if (jump) jump.t += dt; const up = height(), rock = jump ? (jump.drop ? (jump.t > .5 ? Math.exp(-(jump.t - .5) * 3) * Math.sin((jump.t - .5) * 13) * .1 : 0) : Math.sin(jump.t / .55 * Math.PI * 2) * .05) : 0;
+    const g = still.matches ? 0 : 1 - Math.exp(-dt * 4); eye.x = Math.abs(eye.gx - eye.x) < .002 ? eye.gx : mix(eye.x, eye.gx, g); eye.y = Math.abs(eye.gy - eye.y) < .002 ? eye.gy : mix(eye.y, eye.gy, g);
     if (mode !== was) { was = mode; drawn = ''; if (mode === 'balance') { bot.log = []; } }
     const sx = narrow ? 0 : .19, sy = narrow ? .215 : 0;
     if (mode === 'hero' || mode === 'apart') {
       const goal = mode === 'hero' ? 0 : step(); st = st == null || still.matches || Math.abs(goal - st) > 2 ? goal : mix(st, goal, 1 - Math.exp(-dt * 9)); if (Math.abs(st - goal) < .0005) st = goal; t = st;
       back = ease((t - 7.1) / .8); const sway = still.matches || t > .6 ? 0 : (1 - ease(t / .5)) * (mode === 'hero' ? 1 : .6); tip = sway * (Math.sin(clock * 1.7) * .028 + Math.sin(clock * 2.9 + 1) * .012); roll = sway * Math.sin(clock * 1.7 - .5) * 5; screenT = tip;
-      const i = Math.min(Math.floor(t), VIEWS.length - 2), f = ease(t - i), A = VIEWS[i], B = VIEWS[i + 1], c = A.map((a, k) => mix(a, B[k], f)); if (narrow) c[2] *= 1 + .12 * clamp(t) + .22 * ease((t - 4) / .8) * (1 - ease((t - 6) / .8)); aim(...c, sx, sy);
+      const i = Math.min(Math.floor(t), VIEWS.length - 2), f = ease(t - i), A = VIEWS[i], B = VIEWS[i + 1], c = A.map((a, k) => mix(a, B[k], f)); if (narrow) c[2] *= 1 + .12 * clamp(t) + .22 * ease((t - 4) / .8) * (1 - ease((t - 6) / .8)); const near0 = 1 - clamp(t * 2); c[0] -= eye.x * 12 * near0; c[1] += eye.y * 5 * near0; aim(...c, sx, sy);
       casters = t > 4.15 && back < .6; floorA = 1 - ease((t - 4.05) / .25) + back; const near = Math.round(t); set = LABELS[near] || []; alpha = clamp(1 - Math.abs(t - near) * 3.2 + .35);
       if (mode === 'hero') alpha = 0;
     } else if (mode === 'balance') {
@@ -232,8 +244,9 @@ async function start() {
       look.open = still.matches ? look.goal : mix(look.open, look.goal, 1 - Math.exp(-dt * 8)); if (Math.abs(look.open - look.goal) < .001) look.open = look.goal; const o = mode === 'paint' ? 0 : look.open; t = 7; back = 1 - o; casters = mode === 'look' && $('#cast').checked; floorA = 1 - ease(o * 5);
       aim(look.yaw, look.pitch, mix(430, 1130, o), mix(58, 74, o), mix(0, 60, o), sx, sy);
     }
-    const sign = [mode, t, back, tip, roll, casters, look.pick, look.yaw, look.pitch, W, H, alpha].join(); if (sign === drawn) return; drawn = sign;
-    place(t, back); lean.rotation.x = tip; rig.position.y = -roll; const spin = roll / 22; // forward is minus y in the design
+    if (mode !== 'balance') tip += rock;
+    const sign = [mode, up, eye.x, eye.y, t, back, tip, roll, casters, look.pick, look.yaw, look.pitch, W, H, alpha].join(); if (sign === drawn) return; drawn = sign;
+    place(t, back); lean.rotation.x = tip; rig.position.y = -roll; rig.position.z = up; const spin = roll / 22; // forward is minus y in the design
     for (const [id, p] of Object.entries(parts)) {
       if (p.wheel) { p.g.rotation.x = spin; p.g.position.z = 22 - 22 * Math.cos(spin); p.g.position.y = 22 * Math.sin(spin); }
       p.g.visible = !p.caster || casters; const dim = mode === 'look' && look.pick != null && (look.pick === PARTS.length - 1 ? !/screw|nut/.test(id) || p.caster : !PARTS[look.pick][1].includes(id)); p.mesh.material = dim ? ghost : p.base; p.mesh.castShadow = !dim; if (id === 'oled') screen.visible = !dim;
