@@ -63,18 +63,18 @@ const changed = f.oninput = () => { draw(); if (quote) { quote = null; $('#acts'
 f.onsubmit = e => {
   e.preventDefault(); const d = Object.fromEntries(new FormData(f)); for (const k in d) d[k] = d[k].trim();
   const now = new Date(), day = t => t.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }), end = new Date(now); end.setDate(end.getDate() + SHOP.validDays);
-  const p2 = x => String(x).padStart(2, '0'), id = `BB-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4, '0').toUpperCase()}`;
+  const p2 = x => String(x).padStart(2, '0'), id = `2mi-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4, '0').toUpperCase()}`;
   const who = [['Name', d.name], ['Phone', d.phone], ['Email', d.email], ['Address', [d.address, [d.city, d.state, d.postcode].filter(Boolean).join(', '), d.country].join('\n')], ...(tints().length ? [['Colors', tints().map(i => `${PRINTED[i][0]}: ${colors[i]}`).join('\n')]] : []), ...(d.note ? [['Note', d.note]] : [])], rows = draw();
   $('#meta').textContent = `${id}, made ${day(now)}, counts until ${day(end)}.`; $('#who').replaceChildren(...who.flatMap(([a, b]) => [el('dt', a), el('dd', b)])); $('#acts').hidden = false; $('#said').textContent = '';
-  quote = { id, email: d.email, text: [`Quotation ${id}`, `Made ${day(now)}, counts until ${day(end)}`, '', ...rows.map(r => r.join(': ')), '', ...who.map(([a, b]) => `${a}:${b.includes('\n') ? '\n' : ' '}${b}`)].join('\n') };
+  quote = { id, email: d.email, text: [`2mi robot, quotation ${id}`, `Made ${day(now)}, counts until ${day(end)}`, '', ...rows.map(r => r.join(': ')), '', ...who.map(([a, b]) => `${a}:${b.includes('\n') ? '\n' : ' '}${b}`)].join('\n') };
   sfx('ready'); $('#sheet').focus({ preventScroll: true }); $('#sheet').scrollIntoView({ block: innerWidth > 900 ? 'nearest' : 'start' });
 };
 $('#save').onclick = () => print();
 $('#send').onclick = async () => {
   if (!quote) return; const said = $('#said'), b = $('#send');
-  if (!SHOP.form) { location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent('Balance bot, quotation ' + quote.id)}&body=${encodeURIComponent(quote.text.replace(/\n/g, '\r\n'))}`; said.textContent = 'Your mail app should open with everything filled in. Press send there.'; return; }
+  if (!SHOP.form) { location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent('2mi robot, quotation ' + quote.id)}&body=${encodeURIComponent(quote.text.replace(/\n/g, '\r\n'))}`; said.textContent = 'Your mail app should open with everything filled in. Press send there.'; return; }
   b.disabled = true; said.textContent = 'Sending';
-  try { const r = await fetch(SHOP.form, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ subject: 'Balance bot, quotation ' + quote.id, email: quote.email, message: quote.text }) }); if (!r.ok) throw r.status; said.textContent = 'Sent. The seller has your details and your quotation.'; said.classList.add('sent'); sfx('sent'); }
+  try { const r = await fetch(SHOP.form, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ subject: '2mi robot, quotation ' + quote.id, email: quote.email, message: quote.text }) }); if (!r.ok) throw r.status; said.textContent = 'Sent. The seller has your details and your quotation.'; said.classList.add('sent'); sfx('sent'); }
   catch { sfx('error'); b.disabled = false; said.textContent = 'It didn\'t go through. Try again, or save the quotation as a PDF.'; }
 };
 // Colors changed on the other page, and the back button brought this one back as it was

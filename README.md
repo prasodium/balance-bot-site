@@ -1,6 +1,6 @@
-# Balance bot, the website
+# 2mi, the website
 
-A public page about the [balance bot](https://github.com/prasodium/balance-bot), a small two-wheel robot that balances itself. Scroll down and she comes apart, piece by piece. You can also push her, turn her around and pick any part.
+A public page about 2mi, the [balance bot](https://github.com/prasodium/balance-bot), a small two-wheel robot that balances itself. Scroll down and she comes apart, piece by piece. You can also push her, turn her around and pick any part.
 
 It's a plain website: no build step, no tracking, and nothing loaded from other sites.
 
