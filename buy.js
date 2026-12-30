@@ -36,6 +36,8 @@ function draw() {
   if (!rows.length) rows.push(['Nothing chosen yet', money(0)]);
   rows.push(['Delivery', SHOP.delivery === 0 ? 'Free' : money(SHOP.delivery)], [SHOP.delivery == null ? 'Total without delivery' : 'Total', money(sum + (SHOP.delivery ?? 0))]);
   $('#rows').replaceChildren(...rows.map(([a, b], i) => { const r = document.createElement('tr'); if (i === rows.length - 1) r.className = 'sum'; r.append(el('td', a), el('td', b)); return r; }));
+  // Say so when the whole package costs less than the parts chosen
+  const dear = parts && sum > SHOP.price && ITEMS.some(p => !count(p[0])); $('#tip').hidden = !dear; $('#tip').textContent = dear ? `The full package has every part and costs less: ${money(SHOP.price)}.` : '';
   $('#parts').hidden = !parts; $('#many').hidden = parts; $('#qty').disabled = parts; const t = tints(); $('#tint').hidden = !t.length; [...$('#dots').children].forEach((li, i) => li.hidden = !t.includes(i));
   const first = $('#n-' + ITEMS[0][0]); first.setCustomValidity(parts && !ITEMS.some(p => count(p[0])) ? 'Choose at least one part.' : '');
   try { sessionStorage.setItem('cart', JSON.stringify({ mode: f.elements.mode.value, qty: $('#qty').value, n: Object.fromEntries(ITEMS.map(p => [p[0], count(p[0])])) })); } catch { }
