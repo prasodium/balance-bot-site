@@ -4,6 +4,7 @@ const money = n => n == null ? 'To be confirmed' : new Intl.NumberFormat(undefin
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
 if (!open) $('#state').textContent = 'Orders aren\'t open yet. You can still make a quotation and save it, but nothing is sent to anyone.';
 $('#send').hidden = !open;
+if (SHOP.form) $('#privacy').textContent = `Your details stay in this browser until you press Send. Then they go to the seller through a form service, ${new URL(SHOP.form).hostname}. This page takes no payment.`;
 PRINTED.forEach((p, i) => { const li = document.createElement('li'), d = document.createElement('i'); d.style.background = FILAMENT[colors[i]] || colors[i]; li.append(d, `${p[0]}: ${colorName(colors[i])}`); $('#dots').append(li); });
 
 function draw() {
