@@ -28,7 +28,7 @@ Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, b
 | `style.css` | The look |
 | `sound.js` | Sound effects made in the browser, and the button that switches them off. Browsers block sound until the first tap, so her first landing can be silent |
 | `motion.js` | Movement on both pages. Off for people who ask for less motion |
-| `build-steps.js` | The building steps: what goes in, from where, and the text. Same order and titles as `docs/build.md` of the robot |
+| `build-steps.js` | The building steps: what goes in, from where, and the text. Placing and screwing only, with a link to the matching step of the robot's `docs/build.md` |
 | `main.js` | The 3D view, the scroll animation, the push demo and the parts list |
 | `assets/model/` | The robot's 63 parts, from the real 3D design |
 | `assets/vendor/`, `assets/fonts/` | three.js and the two typefaces, with their licenses |

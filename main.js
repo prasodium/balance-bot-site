@@ -269,29 +269,16 @@ async function start() {
   };
 
   // ---------- Building her step by step ----------
+  const GUIDE = Object.fromEntries('11-put-the-nuts-in-the-frame 12-put-two-nuts-in-the-cradle 13-lay-the-motors-in-the-cradle 14-screw-the-cradle-under-the-frame 15-push-the-wheels-onto-the-motors 16-click-in-the-power-switch 17-slide-the-board-in 19-fit-the-display-and-sensor-in-the-face 20-add-the-glasses-and-board-clips 21-add-the-button-and-light 24-plug-in-the-esp32 25-set-the-battery-holder-on-top 26-screw-on-the-face 27-put-in-the-cells-the-headband-and-the-strap 28-clip-on-the-bow 29-for-a-normal-car-put-the-casters-in-the-paws 30-fit-the-paws 31-check-it-before-the-first-run'.split(' ').map(a => [parseInt(a), a])); // headings of docs/build.md
   const all = name => Array.isArray(name) ? name.flatMap(all) : ids.filter(id => id === name || id.startsWith(name + '[')), vec = a => new THREE.Vector3(...a), HOLD = 1.5, BEAT = 1.3; // seconds before the first part moves, and for each move
   const mids = Object.fromEntries(ids.map(id => { const m = parts[id].mesh; m.updateMatrix(); return [id, parts[id].mid.clone().applyMatrix4(m.matrix)]; }));
-  const steps = STEPS.map(s => ({ ...s, have: all(s.have), aside: s.hold && { ids: all(s.hold[0]), off: vec(s.hold[1]) }, beats: s.add.map(b => b.map(([name, off, text, how]) => ({ ids: all(name), off: vec(off), text, turn: how === 'screw', slide: Array.isArray(how) ? vec(how) : null }))), end: HOLD + s.add.length * BEAT }));
-  const strands = new THREE.Group(); inner.add(strands); let strung = -1;
-  const string = n => { // the wires of one step, drawn simply: which part goes to which
-    if (n === strung) return; strung = n; for (const w of [...strands.children]) { w.geometry.dispose(); w.material.dispose(); strands.remove(w); } const s = steps[n]; if (!s) return; let k = 0;
-    const lay = (points, c, r) => strands.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, false, 'catmullrom', .2), 48, r, 6), new THREE.MeshStandardMaterial({ color: c, roughness: .6 }))), low = parts.pcb.mesh.geometry.boundingBox.clone().applyMatrix4(parts.pcb.mesh.matrix).min.z - 1;
-    (s.under || []).forEach(([from, to, c], i) => { const a = mids[from], b = mids[to], o = (i - 3) * 2.6, z = low + .2; lay([new THREE.Vector3(a.x + o * .8, a.y, z), new THREE.Vector3(a.x + o * .8, a.y + (b.y - a.y) * .5 + o, z), new THREE.Vector3(b.x + o * .7, a.y + (b.y - a.y) * .5 + o, z), new THREE.Vector3(b.x + o * .7, b.y + (a.y === b.y ? 3 : 0), z)], c, n === 6 ? .8 : .5); });
-    (s.tails || []).forEach(([x, c], i) => { const y = 21, z = low + 3; lay([new THREE.Vector3(x, y, z), new THREE.Vector3(x, y + 5, z + 9), new THREE.Vector3(x, y + 15, z + 13 + i % 3 * 2), new THREE.Vector3(x * .95, y + 24, z + 7 + i % 3 * 3)], c, .7); });
-    for (const [from, to, colors] of s.wires || []) colors.forEach((c, i) => {
-      const a = mids[from].clone(), b = mids[to].clone(), side = (i - (colors.length - 1) / 2) * 2.6; if (from === 'pcb') a.set(b.x * .5 + side + (k > 3 ? 8 : -4), -21, a.z + 1.5); else a.set(a.x - 9 + i * 16, a.y + 2, a.z + 6); b.x += side; if (s.aside?.ids.includes(to)) b.add(s.aside.off).add(new THREE.Vector3(0, 3, 0)); else b.y -= 3;
-      const up = 12 + (k++ % 4) * 2, far = a.distanceTo(b) * .35, line = new THREE.CatmullRomCurve3([a, a.clone().add(new THREE.Vector3(0, from === 'pcb' ? -far * .5 : far * .3, up * .7)), a.clone().lerp(b, .6).add(new THREE.Vector3(0, 0, up)), b]);
-      strands.add(new THREE.Mesh(new THREE.TubeGeometry(line, 32, .7, 6), new THREE.MeshStandardMaterial({ color: c, roughness: .6 })));
-    });
-  };
+  const steps = STEPS.map(s => ({ ...s, have: all(s.have), beats: s.add.map(b => b.map(([name, off, text, how]) => ({ ids: all(name), off: vec(off), text, turn: how === 'screw', slide: Array.isArray(how) ? vec(how) : null }))), end: HOLD + s.add.length * BEAT }));
   const pose = (n, time) => { // everything of step n, this many seconds into it
     rest(); place(0); for (const p of Object.values(parts)) p.g.visible = false; const s = steps[n]; for (const id of s.have) parts[id].g.visible = true;
-    if (s.aside) for (const id of s.aside.ids) { parts[id].g.visible = true; parts[id].g.position.copy(s.aside.off); }
     s.beats.forEach((b, k) => { const u = clamp((time - HOLD - k * BEAT) / (BEAT - .12)); for (const m of b) for (const id of m.ids) {
       const g = parts[id].g, far = 1 - ease(m.slide ? u / .72 : u); g.visible = true; g.position.copy(m.off).multiplyScalar(far); if (m.slide) g.position.addScaledVector(m.slide, 1 - ease((u - .72) / .28));
       if (m.turn) { const c = mids[id], axis = m.off.clone().normalize(); g.quaternion.setFromAxisAngle(axis, far * -14); g.position.add(c).sub(c.clone().applyQuaternion(g.quaternion)); }
     } });
-    if (s.title.includes('pin sockets') && time > s.end + .6) { const off = ease((time - s.end - .6) / .8); parts.esp32.g.position.z = 46 * off; } // the ESP32 comes off again
   };
   const make = { n: 0, t: 0, auto: false, cam: null, yaw: 0, pitch: 0 }, bpane = $('#assemble .pane'), last1 = steps.length - 1;
   const seenPoints = () => { root.updateMatrixWorld(true); const out = []; for (const p of Object.values(parts)) if (p.g.visible) { const b = p.mesh.geometry.boundingBox; for (let k = 0; k < 8; k++) out.push(new THREE.Vector3(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(p.mesh.matrixWorld)); } return out; };
@@ -301,7 +288,7 @@ async function start() {
     make.n = clamp(n, 0, last1); make.t = still.matches ? 99 : 0; make.beat = 0; make.auto = auto; make.yaw = look.yaw; make.pitch = look.pitch; const s = steps[make.n];
     $('#bcount').textContent = `Step ${make.n + 1} of ${steps.length}: ${s.part.toLowerCase()}`; $('#btitle').textContent = s.title; $('#btext').textContent = s.text; $('#bcare').textContent = s.care || ''; $('#bcare').hidden = !s.care;
     $('#brange').value = make.n + 1; $('#bback').disabled = !make.n; $('#bnext').textContent = make.n === last1 ? 'Start again' : 'Next'; $('#bplay').textContent = auto ? 'Pause' : 'Play all'; $('#bplay').setAttribute('aria-pressed', auto);
-    $('#bmore').href = 'https://github.com/prasodium/balance-bot/blob/main/docs/build.md#' + `${make.n + 1}. ${s.title}`.toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-'); drawn = '';
+    $('#bmore').href = 'https://github.com/prasodium/balance-bot/blob/main/docs/build.md#' + GUIDE[s.guide]; drawn = '';
   };
   $('#brange').max = steps.length; $('#brange').oninput = e => { go(e.target.value - 1); sfx('slide:' + e.target.value * 3); }; $('#bback').onclick = () => go(make.n - 1); $('#bnext').onclick = () => go(make.n === last1 ? 0 : make.n + 1);
   $('#bplay').onclick = () => { if (make.auto) { make.auto = false; $('#bplay').textContent = 'Play all'; $('#bplay').setAttribute('aria-pressed', false); } else go(make.n === last1 ? 0 : make.n, true); }; go(0);
@@ -325,7 +312,8 @@ async function start() {
     requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now; fade(); const zone = where(); if (!zone) { if (was) { sfx('motor:0'); label([], 0); was = ''; } return; }
     const mode = zone.dataset.mode; clock += dt; let t = 0, back = 0, casters = false, tip = 0, roll = 0, floorA = 1, set = [], alpha = 0, view, screenT = 0;
     if (!cams) { measure(); drawn = ''; }
-    if (jump?.wait > 0) jump.wait -= dt < .034 ? 1 : .34; else if (jump) jump.t += dt; if (jump?.drop && !(jump.wait > 0)) while (jump.beat < 4 && jump.t >= BEATS[jump.beat]) { sfx(jump.beat ? 'land:' + jump.beat : 'fall'); jump.beat++; }
+    // The audio needs a moment to start, so she waits for it before she falls, but never long
+    if (jump?.wait > 0) { jump.wait -= dt < .034 ? 1 : .34; jump.held = (jump.held || 0) + dt; if (jump.wait <= 0 && jump.held < .6 && document.documentElement.dataset.sound === 'blocked') jump.wait = .01; } else if (jump) jump.t += dt; if (jump?.drop && !(jump.wait > 0)) while (jump.beat < 4 && jump.t >= BEATS[jump.beat]) { sfx(jump.beat ? 'land:' + jump.beat : 'fall'); jump.beat++; }
     const up = height(), rock = jump ? (jump.drop ? (jump.t > .5 ? Math.exp(-(jump.t - .5) * 3) * Math.sin((jump.t - .5) * 13) * .1 : 0) : Math.sin(jump.t / .55 * Math.PI * 2) * .05) : 0;
     const g = still.matches ? 0 : 1 - Math.exp(-dt * 4); eye.x = Math.abs(eye.gx - eye.x) < .002 ? eye.gx : mix(eye.x, eye.gx, g); eye.y = Math.abs(eye.gy - eye.y) < .002 ? eye.gy : mix(eye.y, eye.gy, g);
     if (mode !== was) { sfx('motor:0'); was = mode; drawn = ''; if (mode === 'balance') { bot.log = []; } }
@@ -356,12 +344,12 @@ async function start() {
     if (mode !== 'balance') tip += rock;
  aim(...view);
     const sign = [mode, up, eye.x, eye.y, t, back, tip, roll, casters, look.pick, look.yaw, look.pitch, W, H, alpha, view.map(a => a.toFixed(2)), mode === 'build' ? make.n + ':' + Math.min(make.t, steps[make.n].end + 2) : ''].join(); if (sign === drawn) return; drawn = sign;
-    strands.visible = mode === 'build'; if (mode !== 'build') for (const p of Object.values(parts)) p.g.quaternion.identity(); place(t, back); lean.rotation.x = tip; rig.position.y = -roll; rig.position.z = up; const spin = roll / 22; // forward is minus y in the design
+    if (mode !== 'build') for (const p of Object.values(parts)) p.g.quaternion.identity(); place(t, back); lean.rotation.x = tip; rig.position.y = -roll; rig.position.z = up; const spin = roll / 22; // forward is minus y in the design
     for (const [id, p] of Object.entries(parts)) {
       if (p.wheel) { p.g.rotation.x = spin; p.g.position.z = 22 - 22 * Math.cos(spin); p.g.position.y = 22 * Math.sin(spin); }
       p.g.visible = !p.caster || casters; const dim = mode === 'look' && look.pick != null && (look.pick === PARTS.length - 1 ? !/screw|nut/.test(id) || p.caster : !PARTS[look.pick][1].includes(id)); p.mesh.material = dim ? ghost : p.base; p.mesh.castShadow = !dim; if (id === 'oled') screen.visible = !dim;
     }
-    if (mode === 'build') { pose(make.n, make.t); string(make.n); }
+    if (mode === 'build') { pose(make.n, make.t); }
     floor.material.opacity = .28 * clamp(floorA); floor.visible = floorA > .01; stripes.visible = mode === 'balance';
     if (mode === 'build' && !steps[make.n].done) show('', '', ''); else show(mode === 'balance' && !bot.on ? 'Stopped' : 'Balancing', `Tilt ${(screenT * 57.3).toFixed(1).replace('-0.0', '0.0')}`, '7.9 V  PID');
     root.updateMatrixWorld(true); label(set, alpha); renderer.render(scene, cam);
