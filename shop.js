@@ -4,7 +4,8 @@ export const FILAMENT = { White: '#f6f6f3', Black: '#2b2c2e', Pink: '#e8437f', B
 
 export const SHOP = {
   price: 4899,         // the full package. The normal price is all the parts below added up
-  delivery: null,      // delivery for one order. 0 = free, null = "to be confirmed"
+  delivery: 150,       // for one order. 0 = always free, null = "to be confirmed"
+  freeFrom: 2500,      // delivery is free when the parts cost this much or more, after any discount
   currency: 'INR',
   validDays: 14,       // how long a quotation counts
   // How a quotation reaches you. Orders open as soon as ONE of these is filled in.

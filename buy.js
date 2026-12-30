@@ -7,6 +7,7 @@ $('#send').hidden = !open;
 if (SHOP.form) $('#privacy').textContent = `Your details stay in this browser until you press Send. Then they go to the seller through a form service, ${new URL(SHOP.form).hostname}. This page takes no payment.`;
 const ITEMS = PARTS.flatMap(g => g[2]), FULL = ITEMS.reduce((a, p) => a + p[2], 0), MAX = 20;
 $('#now').textContent = money(SHOP.price); $('#was').textContent = money(FULL); $('#was').setAttribute('aria-label', `Normal price ${money(FULL)}`);
+if (SHOP.delivery) $('#ship').textContent = `Delivery is free from ${money(SHOP.freeFrom)}. Below that it costs ${money(SHOP.delivery)}.`;
 $('#elec').append(...ELECTRONICS.map(t => el('li', t))); $('#not').append(...NOT_INCLUDED.map(t => el('li', t)));
 for (const [title, about, list] of PARTS) {
   const g = document.createElement('fieldset'); g.append(el('legend', title), Object.assign(el('p', about), { className: 'small' }));
@@ -33,8 +34,9 @@ function draw() {
     // One of everything is the full package, so it gets the package price
     const sets = Math.min(...ITEMS.map(p => count(p[0]))); if (sets) { const off = sets * (FULL - SHOP.price); rows.push([`${sets} x full package discount`, '\u2212' + money(off)]); sum -= off; }
   } else { const n = whole($('#qty').value, 1); rows.push([`${n} x full package, normal price`, money(n * FULL)], ['Package discount', '\u2212' + money(n * (FULL - SHOP.price))]); sum = n * SHOP.price; }
-  if (!rows.length) rows.push(['Nothing chosen yet', money(0)]);
-  rows.push(['Delivery', SHOP.delivery === 0 ? 'Free' : money(SHOP.delivery)], [SHOP.delivery == null ? 'Total without delivery' : 'Total', money(sum + (SHOP.delivery ?? 0))]);
+  const none = !rows.length, ship = none || sum >= SHOP.freeFrom ? 0 : SHOP.delivery;
+  if (none) rows.push(['Nothing chosen yet', money(0)]);
+  if (!none) rows.push(['Delivery', ship === 0 ? 'Free' : money(ship)]); rows.push([ship == null ? 'Total without delivery' : 'Total', money(sum + (ship ?? 0))]);
   $('#rows').replaceChildren(...rows.map(([a, b], i) => { const r = document.createElement('tr'); if (i === rows.length - 1) r.className = 'sum'; r.append(el('td', a), el('td', b)); return r; }));
   // Say so when the whole package costs less than the parts chosen
   const dear = parts && sum > SHOP.price && ITEMS.some(p => !count(p[0])); $('#tip').hidden = !dear; $('#tip').textContent = dear ? `The full package has every part and costs less: ${money(SHOP.price)}.` : '';
