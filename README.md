@@ -39,6 +39,7 @@ Everything about selling is in `shop.js`: the filament colors, the price, the de
 
 - `price`: the full package. `PARTS`: what people can buy, with prices. One of everything adds up to the normal price, and whoever picks one of everything gets the package price.
 - Printed parts are sold one by one, wheels and casters in pairs, and electronics only as a complete set.
+- `BASE` and `COLOR_EXTRA`: black and white cost the normal price, and printed parts in other colors cost 25% more.
 - `countries`: where you sell. Buyers can only choose these.
 - `askDelivery`: countries where the quotation says "To be confirmed" for delivery.
 - `delivery` and `freeFrom`: the delivery charge, and the amount from which delivery is free.

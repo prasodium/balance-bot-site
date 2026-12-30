@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './assets/vendor/RoomEnvironment.js';
-import { FILAMENT, PRINTED, loadColors, saveColors } from './shop.js';
+import { FILAMENT, PRINTED, SHOP, colorExtra, loadColors, money, saveColors } from './shop.js';
 
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -157,14 +157,14 @@ async function start() {
   const coat = loadColors(), skins = PRINTED.map(p => { const m = new THREE.MeshStandardMaterial({ roughness: .52, metalness: .04, side: THREE.DoubleSide }); p[1].forEach(id => parts[id].mesh.material = parts[id].base = m); return m; });
   const rows = PRINTED.map(([name], k) => {
     const f = document.createElement('fieldset'), l = document.createElement('legend'), d = document.createElement('div'); l.textContent = name; f.append(l, d);
-    for (const n of [...Object.keys(FILAMENT), '']) {
-      const w = document.createElement('label'), q = document.createElement('input'), i = document.createElement('i'); w.title = n || 'Your own color'; q.setAttribute('aria-label', `${name}: ${n || 'your own color'}`);
-      if (n) { q.type = 'radio'; q.name = 'part' + k; q.value = n; i.style.background = FILAMENT[n]; q.onchange = () => paint(k, n); } else { q.type = 'color'; q.id = 'own' + k; q.value = '#8a5cd6'; w.className = 'own'; q.oninput = () => paint(k, q.value); }
+    for (const n of Object.keys(FILAMENT)) {
+      const w = document.createElement('label'), q = document.createElement('input'), i = document.createElement('i'); w.title = n; q.setAttribute('aria-label', `${name}: ${n}`);
+      q.type = 'radio'; q.name = 'part' + k; q.value = n; i.style.background = FILAMENT[n]; q.onchange = () => paint(k, n);
       w.append(q, i); d.append(w);
     }
     $('#paint').append(f); return f;
   });
-  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c] || c); rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); const o = rows[k].querySelector('.own'); o.classList.toggle('on', !FILAMENT[c]); o.lastChild.style.background = FILAMENT[c] ? '' : c; drawn = ''; saveColors(coat); }
+  function paint(k, c) { coat[k] = c; skins[k].color.set(FILAMENT[c]); rows[k].querySelectorAll('[type=radio]').forEach(q => q.checked = q.value === c); drawn = ''; saveColors(coat); $('#tag').textContent = `Full package in these colors: ${money(SHOP.price + colorExtra(coat))}`; }
   coat.forEach((c, k) => paint(k, c));
   $('#mix').onclick = () => { const n = Object.keys(FILAMENT); coat.forEach((_, k) => paint(k, n[Math.floor(Math.random() * n.length)])); }; $('#classic').onclick = () => PRINTED.forEach((p, k) => paint(k, p[2]));
 

@@ -1,5 +1,7 @@
 // ---------- Everything about selling her is in this file ----------
 // Change these to the filaments you really have
+// Black and white are the base version. Printed parts in any other color cost COLOR_EXTRA more
+export const BASE = ['White', 'Black'], COLOR_EXTRA = .25;
 export const FILAMENT = { White: '#f6f6f3', Black: '#2b2c2e', Pink: '#e8437f', Blue: '#2f74d0', Yellow: '#f5bd23' };
 
 export const SHOP = {
@@ -33,7 +35,11 @@ export const NOT_INCLUDED = ['0.5 A slow-blow fuse with wire ends, for the batte
 
 // Printed parts people can color: name, parts in the 3D model, classic color
 export const PRINTED = [['Frame', ['body', 'keel'], 'White'], ['Face', ['mask'], 'White'], ['Headband', ['clamp'], 'Black'], ['Glasses', ['goggles', 'clip', 'clip_left'], 'Black'], ['Paws', ['bumpers'], 'Black'], ['Bow', ['bow'], 'White']];
-const ok = c => typeof c === 'string' && (Object.hasOwn(FILAMENT, c) || /^#[0-9a-f]{6}$/i.test(c));
+const ok = c => typeof c === 'string' && Object.hasOwn(FILAMENT, c);
 export function loadColors() { let a; try { a = JSON.parse(localStorage.getItem('colors')); } catch { } return PRINTED.map((p, i) => ok(a?.[i]) ? a[i] : p[2]); }
 export function saveColors(a) { try { localStorage.setItem('colors', JSON.stringify(a)); } catch { } }
-export const colorName = c => FILAMENT[c] ? c : `${c}, closest filament`;
+export const isExtra = (part, colors) => part[4] != null && !BASE.includes(colors[part[4]]);
+// Price of one part, and of one full package, in the chosen colors
+export const partPrice = (part, colors) => isExtra(part, colors) ? Math.round(part[2] * (1 + COLOR_EXTRA)) : part[2];
+export const colorExtra = colors => PARTS.flatMap(g => g[2]).reduce((a, p) => a + partPrice(p, colors) - p[2], 0);
+export const money = n => n == null ? 'To be confirmed' : new Intl.NumberFormat(undefined, { style: 'currency', currency: SHOP.currency, maximumFractionDigits: 0 }).format(n);
