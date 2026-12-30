@@ -23,7 +23,6 @@
     <label id="many">How many packages<input id="qty" name="qty" type="number" min="1" max="20" value="1" required inputmode="numeric"></label>
     <div id="parts" hidden></div>
     <details><summary>What's in the electronics set</summary><ul id="elec"></ul></details>
-    <details open><summary>Not included: get these yourself</summary><ul id="not"></ul><p class="small">Don't run her without the fuses. The Type-C charging module isn't in the wiring guide yet. Until it is, charge the cells outside her, in an 18650 charger.</p></details>
     <div id="tint"><b>Her colors</b><ul class="dots" id="dots"></ul><p class="small" style="margin:8px 0 0"><a href="index.html#colors">Change her colors</a>. Black and white are the base version. Each printed part in another color costs 25% more.</p></div>
     <h2>Your details</h2>
     <label>Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="20" pattern="[0-9+ ()\-]+" title="Digits, spaces and + only"></label>
@@ -44,7 +43,7 @@
     <table><thead><tr><th scope="col">Item</th><th scope="col">Amount</th></tr></thead><tbody id="rows"></tbody></table>
     <p class="screen" id="tip" hidden></p>
     <p class="small">This is a quotation, not a confirmed order. The seller confirms price, delivery and date before you pay anything.</p>
-    <p class="small">The robot is still a draft design that hasn't been built and tested yet, and it runs on lithium cells. It isn't a toy for children under 3.</p>
+    <p class="small">The robot is still a draft design that hasn't been built and tested yet, and it runs on lithium cells. Fuses, solder and tools aren't included: fit the fuses shown in the <a href="https://github.com/prasodium/balance-bot/blob/main/docs/wiring.md">wiring guide</a> before you use it, and charge the cells outside the robot. It isn't a toy for children under 3.</p>
     <p class="go" id="acts" hidden><button class="btn" id="send">Send my quotation</button><button class="btn plain" id="save">Save as PDF</button></p>
     <p class="screen" id="said" role="status"></p>
   </section>

@@ -30,8 +30,6 @@ export const PARTS = [
     ['electronics', 'Complete electronics set', 4599, 'The full list is just below']]],
 ];
 export const ELECTRONICS = ['ESP32-S3 board', '2 N20 gear motors with encoders', '2 motor leads', 'Motion sensor, MPU6050', 'Motor driver, TB6612FNG', '5 V converter, MP1584EN', '1.3 inch OLED display', 'Distance sensor, HC-SR04', 'RGB light', 'Push button', 'Power switch', 'Circuit board, 5 x 7 cm', '2 x 18650 cells', '2S protection board', 'Type-C 2S charging module', '3 A slow-blow fuse', '470 uF capacitor', '2 x 0.1 uF capacitors', 'Resistors 1k, 2k, 33k and 100k', '2 pin socket strips', 'Signal wire, power wire and heat-shrink tube', 'USB-C data cable'];
-// Needed to build her, but not sold here
-export const NOT_INCLUDED = ['0.5 A slow-blow fuse with wire ends, for the battery holder\'s middle wire', '2 resettable fuses, 0.2 A hold, one for each motor', 'Cable ties, foam tape, masking tape, hot glue and fine sandpaper', 'Solder and tools'];
 
 // Printed parts people can color: name, parts in the 3D model, classic color
 export const PRINTED = [['Frame', ['body', 'keel'], 'White'], ['Face', ['mask'], 'White'], ['Headband', ['clamp'], 'Black'], ['Glasses', ['goggles', 'clip', 'clip_left'], 'Black'], ['Paws', ['bumpers'], 'Black'], ['Bow', ['bow'], 'White']];

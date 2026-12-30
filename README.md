@@ -43,7 +43,6 @@ Everything about selling is in `shop.js`: the filament colors, the price, the de
 - `countries`: where you sell. Buyers can only choose these.
 - `askDelivery`: countries where the quotation says "To be confirmed" for delivery.
 - `delivery` and `freeFrom`: the delivery charge, and the amount from which delivery is free.
-- `NOT_INCLUDED`: what buyers must get themselves. Keep the fuses on it for as long as they aren't in the set.
 - `form`: the address of a form service that sends you mail. Your own email address stays hidden.
 - `email`: opens the buyer's own mail app with the quotation filled in. Everyone can see this address.
 

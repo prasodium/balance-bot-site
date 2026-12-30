@@ -1,4 +1,4 @@
-import { ELECTRONICS, FILAMENT, NOT_INCLUDED, PARTS, PRINTED, SHOP, colorExtra, isExtra, loadColors, money, partPrice } from './shop.js';
+import { ELECTRONICS, FILAMENT, PARTS, PRINTED, SHOP, colorExtra, isExtra, loadColors, money, partPrice } from './shop.js';
 const $ = q => document.querySelector(q), f = $('#f'), open = !!(SHOP.form || SHOP.email), colors = loadColors(); let quote = null;
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
 if (!open) $('#state').textContent = 'Orders aren\'t open yet. You can still make a quotation and save it, but nothing is sent to anyone.';
@@ -11,7 +11,7 @@ $('#ship').textContent = `Sold only in ${SHOP.countries.join(' and ')}.`;
 const fixed = SHOP.countries.filter(c => !SHOP.askDelivery.includes(c));
 if (SHOP.delivery) $('#ship').textContent += ` Delivery in ${fixed.join(' and ')} is free from ${money(SHOP.freeFrom)}, and ${money(SHOP.delivery)} below that.`;
 if (SHOP.askDelivery.length) $('#ship').textContent += ` For ${SHOP.askDelivery.join(' and ')}, the seller confirms the delivery price before you pay.`;
-$('#elec').append(...ELECTRONICS.map(t => el('li', t))); $('#not').append(...NOT_INCLUDED.map(t => el('li', t)));
+$('#elec').append(...ELECTRONICS.map(t => el('li', t)));
 for (const [title, about, list] of PARTS) {
   const g = document.createElement('fieldset'); g.append(el('legend', title), Object.assign(el('p', about), { className: 'small' }));
   for (const p of list) {
