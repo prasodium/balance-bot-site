@@ -1,1 +1,34 @@
-# balance-bot-site
+# Balance bot, the website
+
+A public page about the [balance bot](https://github.com/prasodium/balance-bot), a small two-wheel robot that balances itself. Scroll down and she comes apart, piece by piece. You can also push her, turn her around and pick any part.
+
+It's a plain website: no build step, no tracking, and nothing loaded from other sites.
+
+## Put it online
+
+1. In this repository, open **Settings**, then **Pages**.
+2. Under **Branch**, choose `main` and `/ (root)`, then **Save**.
+3. After a minute or two, the page shows its address.
+
+## Try it on your computer
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, because browsers block 3D files that way.
+
+## What's where
+
+| Path | What it is |
+|---|---|
+| `index.html` | The words and sections |
+| `style.css` | The look |
+| `main.js` | The 3D view, the scroll animation, the push demo and the parts list |
+| `assets/model/` | The robot's 63 parts, from the real 3D design |
+| `assets/vendor/`, `assets/fonts/` | three.js and the two typefaces, with their licenses |
+| `tools/export_model.py` | Turns a part export of the 3D design into `assets/model/` |
+
+In `main.js`, `MOVES` says how far each part travels and in which step, and `VIEWS` holds the camera for each step.
+
+The robot is a draft that nobody has built yet, and the page says so. Keep that note until she has been tested.

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balance bot</title>
+<meta name="description" content="A small two-wheel robot that balances itself. Scroll to take her apart, push her over, and see every part, wire and file.">
+<meta property="og:title" content="Balance bot">
+<meta property="og:description" content="A small two-wheel robot that balances itself. Scroll to take her apart.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffb0cd">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#apart">Skip to the content</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<svg id="lines" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div>
+
+<header>
+  <a class="brand" href="#top">Balance bot</a>
+  <nav aria-label="Sections">
+    <a href="#apart">Parts</a><a href="#balance">Balance</a><a href="#brain">Brain</a><a href="#look">3D view</a><a href="#build">Build</a>
+    <a class="git" href="https://github.com/prasodium/balance-bot">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero three" id="top" data-mode="hero">
+  <div class="intro">
+    <h1>A little robot that stands on two wheels</h1>
+    <p>She feels which way she's falling and drives under it, 200 times a second. She fits in your hand, prints on a small 3D printer, and a small neural network helps her balance.</p>
+    <p class="go"><a class="btn" href="#apart">Take her apart</a><a class="btn plain" href="#build">Get the files</a></p>
+    <p class="load" id="load" role="status">Loading the 3D model</p>
+  </div>
+</section>
+
+<section class="three" id="apart" data-mode="apart" aria-label="The robot, piece by piece">
+  <article><div><h2>63 pieces, one scroll</h2><p>This is the real design, not a drawing of it. Every part, screw and nut sits where it does in the robot. Keep scrolling and she comes apart from the top down.</p></div></article>
+  <article><div><h2>Bow, ears and headband</h2><p>The bow clips onto either ear. The headband under it has a job: two bolts press it down over the battery, and a strap goes round it as a second hold in case a bolt works loose.</p></div></article>
+  <article><div><h2>Power</h2><p>Two 18650 cells sit up high in one holder. That's on purpose: a tall, slow-falling weight is easier to balance, like a broom compared with a pencil.</p><p>Two slow fuses sit right at the holder, 3 A and 0.5 A. A protection board looks after the cells, and a switch at the back turns her off.</p></div></article>
+  <article><div><h2>The face</h2><p>Her eyes are an ultrasonic distance sensor. Below them, a 1.3 inch display shows what she's doing. One button starts and stops her, and a small light shows her state.</p><p>One bolt on each side holds the glasses, the face and the clip behind it together.</p></div></article>
+  <article><div><h2>The brain</h2><p>One uncut 5 x 7 cm circuit board slides in like a drawer. The ESP32-S3 on top runs the balancing code and her own Wi-Fi page for your phone.</p><p>Under it, the MPU6050 motion sensor sits exactly between the wheels, where it feels the lean best. The motor driver, the 5 V converter and a resettable fuse for each motor share the board.</p></div></article>
+  <article><div><h2>Paws and casters</h2><p>The paws catch her at 12 degrees while she learns, and she can push herself back up from them. Two bolts take them off again.</p><p>Fit a ball caster in each paw and she drives as an ordinary little car. The balls sit 0.3 mm above the lowest point of the wheels, so the wheels always carry her.</p></div></article>
+  <article><div><h2>Wheels and motors</h2><p>Two N20 gear motors with encoders, about 500 turns a minute at 6 V. Each gearbox drops into a sleeve in the cradle, and the sleeve reaches a little way into the wheel, so 7.5 mm of the short shaft sits inside the hub.</p><p>Four bolts pull the cradle up against the frame.</p></div></article>
+  <article><div><h2>Everything at once</h2><p>Nine printed parts, twelve identical M3 x 8 mm bolts and twelve nuts. No glue holds the body together, and any part can come out again.</p></div></article>
+  <article><div><h2>And back together</h2><p>The building guide does this in 32 steps, with a wiring table and a check before every risky one.</p><p class="go"><a class="btn" href="https://github.com/prasodium/balance-bot/blob/main/docs/build.md">Open the building guide</a></p></div></article>
+</section>
+
+<section class="band white" id="facts">
+  <h2>Small enough for one hand</h2>
+  <dl class="figures">
+    <div><dt>High</dt><dd>118 <span>mm</span></dd></div><div><dt>Wide, over the wheels</dt><dd>115 <span>mm</span></dd></div><div><dt>Weight, ready to balance</dt><dd>about 350 <span>g</span></dd></div>
+    <div><dt>Filament</dt><dd>about 108 <span>g</span></dd></div><div><dt>Wheels</dt><dd>44 x 18 <span>mm</span></dd></div><div><dt>Decisions a second</dt><dd>200</dd></div>
+  </dl>
+  <p class="small">Sizes and weights come from the 3D design. Some part weights in it are estimates.</p>
+</section>
+
+<section class="three tall" id="balance" data-mode="balance">
+  <div class="pane">
+    <h2>Push her</h2>
+    <p>Stop a broom from falling and your hand moves the way it leans. She does the same with her wheels: lean forward, drive forward.</p>
+    <p class="go"><button class="btn" id="pushF">Push forward</button><button class="btn" id="pushB">Push back</button><button class="btn plain" id="power" aria-pressed="true">Switch off</button></p>
+    <svg id="trace" viewBox="0 0 400 110" preserveAspectRatio="none" role="img" aria-label="Her tilt over the last six seconds"></svg>
+    <p class="read"><span>Tilt <b id="tilt">0.0</b> degrees</span><span>Moved <b id="moved">0</b> cm</span></p>
+    <p class="small">A simplified sum that runs in your browser. The <a href="https://github.com/prasodium/balance-bot#start-the-simulator">full simulator</a> has real motor limits, sensor noise and the robot's own code.</p>
+  </div>
+</section>
+
+<section class="band black" id="brain">
+  <h2>Two ways to balance</h2>
+  <div class="cols">
+    <div><h3>PID</h3><p>Four simple rules added together: drive under the lean, calm quick movement, go back to your spot, don't run away. You can change each one from your phone and feel the difference.</p></div>
+    <div><h3>CNN</h3><p>A small neural network of 953 numbers. It looks at the last 16 moments of five signals and adds its own correction to the PID. It learned by trial and error, on simulated robots that were all slightly different.</p></div>
+  </div>
+  <figure class="net"><div class="scroll"><svg id="net" viewBox="0 0 1120 330" role="img" aria-label="80 inputs go through two layers of 8 filters, then 16 neurons, to one motor command"></svg></div></figure>
+  <h3>Who stays standing?</h3>
+  <p>300 simulated robots took each test, with their paws on. This is how many stayed balanced.</p>
+  <div id="bars" class="bars"></div>
+  <p class="small">The CNN drives better and recovers better from hard knocks. The PID stands closer to its spot: within 4 cm, against 24 cm for the CNN. All of this is simulation.</p>
+</section>
+
+<section class="three tall" id="look" data-mode="look">
+  <div class="grab" id="grab" tabindex="0" role="application" aria-label="3D view. Drag or use the arrow keys to turn the robot. Click a part to see its name."></div>
+  <div class="pane wide">
+    <h2>Look closer</h2>
+    <p id="hint">Drag to turn her. Tap a part, or pick one here.</p>
+    <label class="slide" for="open">Closed<input type="range" id="open" min="0" max="100" value="0" aria-label="How far apart the parts are">Apart</label>
+    <label class="check" for="cast"><input type="checkbox" id="cast">Casters for car mode</label>
+    <div id="info" aria-live="polite"></div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section class="band white" id="drive">
+  <h2>Drive her from your phone</h2>
+  <p>She makes her own Wi-Fi network, so there's no app and no internet. Join it, open her page and drag to drive.</p>
+  <div class="cols three-up">
+    <div><h3>Balance</h3><p>On two wheels, with PID or CNN. Start with the paws on, and take them off when she's steady.</p></div>
+    <div><h3>Car</h3><p>With a ball caster in each paw she drives without balancing. It's the easy way to test motors and wiring first.</p></div>
+    <div><h3>Tune</h3><p>Sliders for every gain, a live tilt reading, and a log to download after a fall.</p></div>
+  </div>
+  <h3>When she's meant to cut her motors</h3>
+  <ul class="cuts"><li>She leans past 29 degrees</li><li>A wheel is blocked for a second</li><li>She speeds away for 0.6 seconds</li><li>She's picked up</li><li>The battery is low</li><li>The motion sensor stops answering</li></ul>
+  <p class="small">These cutoffs are written and tested in simulation. None has been tried on a real robot yet, so test each one yourself on the floor.</p>
+</section>
+
+<section class="band blue" id="build">
+  <h2>Build your own</h2>
+  <p>Everything is free to look at on GitHub: 3D files, wiring, program and simulator.</p>
+  <ul class="files">
+    <li><a href="https://github.com/prasodium/balance-bot/tree/main/design/print"><b>Print files</b><span>Three plates for a Bambu Lab A1 mini, and an STL of each part. PETG, no supports.</span></a></li>
+    <li><a href="https://github.com/prasodium/balance-bot/blob/main/docs/parts.md"><b>Parts list</b><span>Every board, screw, fuse and resistor to buy.</span></a></li>
+    <li><a href="https://github.com/prasodium/balance-bot/blob/main/docs/wiring.md"><b>Wiring</b><span>Which wire goes where, pin by pin.</span></a></li>
+    <li><a href="https://github.com/prasodium/balance-bot/tree/main/firmware"><b>Program</b><span>For the ESP32-S3, with PlatformIO.</span></a></li>
+    <li><a href="https://github.com/prasodium/balance-bot/tree/main/simulator"><b>Simulator</b><span>Try, tune and train her on your laptop before you build.</span></a></li>
+    <li><a href="https://claude.ai/artifact/2vArvksj3PrHPGjsEa8Tik"><b>Live 3D design</b><span>Every size, a picture for each building step, and the strength tests.</span></a></li>
+  </ul>
+  <h3>The order that works</h3>
+  <ol class="order"><li>Measure your own parts</li><li>Print the motor cradle and try both motors in it</li><li>Print the rest</li><li>Wire and test the board with no ESP32 in it</li><li>Build the body</li><li>Load the program and check the directions</li><li>Drive her as a car</li><li>Let her balance</li></ol>
+</section>
+
+<section class="band white" id="status">
+  <h2>Where she stands today</h2>
+  <div class="cols">
+    <div><h3>Done</h3><p>The 3D design, building guide, program and simulator are finished as a first draft. The program compiles. In simulation she balances, drives, and gets back up from her paws.</p></div>
+    <div><h3>Not done yet</h3><p>Nobody has printed or built her, so nothing here is proven on a real robot. Some part sizes are estimates. In the strength estimates, the thin frame breaks if she falls off a table.</p></div>
+  </div>
+  <p class="warn">She runs on lithium cells. Have someone qualified check the design and the battery wiring before you use it. Charge the cells outside the robot, and never leave them charging alone. The bow is small enough to choke on, so she isn't a toy for children under 3.</p>
+</section>
+</main>
+<footer class="band black"><p>Balance bot</p><p><a href="https://github.com/prasodium/balance-bot">Robot files</a> <a href="#top">Back to the top</a></p><p class="small">3D view made with <a href="assets/vendor/three-LICENSE.txt">three.js</a>. Type: <a href="assets/fonts/Fredoka-LICENSE.txt">Fredoka</a> and <a href="assets/fonts/Figtree-LICENSE.txt">Figtree</a>.</p></footer>
+<noscript><style>#load{display:none}</style></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
