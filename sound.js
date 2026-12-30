@@ -32,8 +32,6 @@ part: (n = 1) => { const k = 1 + n * .07; tone(330 * k, 560 * k, .09, .17); air(
   count: () => { for (let i = 0; i < 10; i++) tone(700 + i * 45, 700 + i * 45, .03, .05, .9 * (1 - (1 - i / 10) ** .5), 'triangle'); },
   grow: () => tone(220, 660, .7, .08, .1, 'triangle'),
   whoosh: () => air(350, 1700, .35, .28),
-  tick: () => tone(1500, 1300, .02, .035),
-  type: () => { tone(900, 700, .025, .05, 0, 'triangle'); air(3000, 2200, .02, .05); },
   slide: (n = 0) => tone(260 + n * 6, 260 + n * 6, .04, .09, 0, 'triangle'),
   turn: () => air(1900, 1300, .025, .12),
   ready: () => { tone(523, 523, .16, .16, 0, 'triangle'); tone(784, 784, .24, .16, .1, 'triangle'); },
@@ -46,7 +44,7 @@ let hum; const motor = speed => {
   if (!hum) { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(out); o.start(); hum = { o, g }; }
   const t = ctx.currentTime; hum.o.frequency.setTargetAtTime(90 + k * 330, t, .04); hum.g.gain.setTargetAtTime(k < .03 ? 0 : .03 + k * .09, t, .05);
 };
-const last = {}, REST = { rise: 160, count: 900, grow: 250, error: 400, tick: 60, type: 30, slide: 45, turn: 45 }; // ms before the same sound may come again
+const last = {}, REST = { rise: 160, count: 900, grow: 250, error: 400, slide: 45, turn: 45 }; // ms before the same sound may come again
 const play = what => {
   const [name, n] = String(what).split(':'), num = n === undefined ? undefined : +n; if (name === 'motor') return motor(num || 0);
   if (!allowed() || !Object.hasOwn(SOUNDS, name)) return; const now = performance.now(); if (now - (last[name] ?? -1e9) < (REST[name] || 70)) return; last[name] = now; SOUNDS[name](num); if (name === 'land' && ctx.state === 'running') dispatchEvent(new Event('landheard'));
@@ -64,9 +62,7 @@ addEventListener('click', e => {
   const hit = PRESS.find(([q]) => t.closest(q)); if (hit?.[1]) play(hit[1]);
 });
 
-// Pointing at something you can press, typing, choosing, and a form that isn't complete
-let over = null; addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || !e.target.closest) return; const t = e.target.closest('button,.btn,nav a,.brand,.open,.files a,#paint label,.pick label,summary'); if (t && t !== over) play('tick'); over = t; }, { passive: true });
-addEventListener('input', e => { const t = e.target; if (t.matches('textarea,input:not([type=range],[type=radio],[type=checkbox])')) play('type'); });
+// Choosing something, and a form that isn't complete
 addEventListener('change', e => { const t = e.target; if (t.matches('select')) play('up'); else if (t.type === 'checkbox') play(t.checked ? 'up' : 'down'); });
 addEventListener('invalid', () => play('error'), true);
 
