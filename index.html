@@ -12,9 +12,29 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>
+// The welcome screen. Browsers keep a page silent until the first press, so that press is what lets her drop in with sound.
+// Skipped for links to one section, when coming back from the buying page, and for people who ask for less motion
+(() => { const r = document.documentElement, type = performance.getEntriesByType('navigation')[0]?.type; let met = false; try { met = !!sessionStorage.getItem('met'); } catch { }
+  const back = type !== 'reload' && (document.referrer.startsWith(location.origin + '/') || (type === 'back_forward' && met));
+  if (back || (location.hash && location.hash !== '#top') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  r.classList.add('greet'); history.scrollRestoration = 'manual'; })();
+</script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 </head>
 <body>
+<div id="hello" role="dialog" aria-modal="true" aria-labelledby="hi"><div>
+  <img src="assets/icon.svg" alt="" width="150" height="150">
+  <p id="hi">Balance bot</p>
+  <p>A little robot that stands on two wheels</p>
+  <button class="btn" id="meet">Meet her</button>
+</div></div>
+<script>
+(() => { const r = document.documentElement, box = document.getElementById('hello'); if (!r.classList.contains('greet')) return box.remove();
+  const rest = () => [...document.body.children].filter(e => e !== box && e.tagName !== 'SCRIPT'); addEventListener('DOMContentLoaded', () => { if (r.classList.contains('greet')) rest().forEach(e => { e.inert = true; }); });
+  document.getElementById('meet').focus({ preventScroll: true });
+  box.onclick = () => { if (!r.classList.contains('greet')) return; scrollTo(0, 0); r.classList.remove('greet'); box.classList.add('bye'); rest().forEach(e => { e.inert = false; }); history.scrollRestoration = 'auto'; try { sessionStorage.setItem('met', 1); } catch { } dispatchEvent(new Event('met')); setTimeout(() => box.remove(), 800); }; })();
+</script>
 <a class="skip" href="#apart">Skip to the content</a>
 <canvas id="stage" aria-hidden="true"></canvas>
 <svg id="lines" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div>

@@ -297,6 +297,8 @@ async function start() {
   let jump = null; const hopNow = () => { if (!still.matches) jump = { t: 0, drop: false }; }, eye = { x: 0, y: 0, gx: 0, gy: 0 };
   // She drops in by herself when the page opens. It starts once drawing runs smoothly: wait counts a few steady frames first
   const BEATS = [0, .5, .89, 1.08]; if (!still.matches && scrollY < innerHeight * .5) jump = { t: 0, drop: true, beat: 0, wait: 4 };
+  // Behind the welcome screen she stays up in the air. She falls once it has slid mostly away
+  if (jump && document.documentElement.classList.contains('greet')) { jump.wait = Infinity; addEventListener('met', () => setTimeout(() => { if (jump) { jump.wait = 4; jump.held = 0; } }, 450), { once: true }); }
   addEventListener('click', e => { if (was !== 'hero' || (jump?.drop && jump.t < 1.1) || e.target.closest?.('a,button')) return; hopNow(); sfx('hop'); });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { eye.gx = e.clientX / innerWidth * 2 - 1; eye.gy = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   const height = () => { // mm above the floor

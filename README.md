@@ -22,7 +22,7 @@ Then open `http://localhost:8000`. Opening `index.html` directly doesn't work, b
 
 | Path | What it is |
 |---|---|
-| `index.html` | The words and sections |
+| `index.html` | The words and sections, and the welcome screen, whose button lets browsers play sound |
 | `buy.html`, `buy.js` | The buying page and its quotation |
 | `shop.js` | Colors, price and where orders go |
 | `style.css` | The look |
