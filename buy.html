@@ -38,15 +38,13 @@
     <label class="half">Country<select id="country" name="country" autocomplete="country-name" required><option value="">Choose</option></select></label>
     <label>Anything else (optional)<textarea id="note" name="note" maxlength="500"></textarea></label>
     <button class="btn">Make my quotation</button>
-    <p class="small" id="privacy">Your details stay in this browser until you send them. This page takes no payment.</p>
   </form>
   <section class="sheet" id="sheet" aria-live="polite" tabindex="-1">
     <h2>Quotation</h2><p id="meta">Yours appears here when the form is filled in.</p>
     <dl id="who"></dl>
     <table><thead><tr><th scope="col">Item</th><th scope="col">Amount</th></tr></thead><tbody id="rows"></tbody></table>
     <p class="screen" id="tip" hidden></p>
-    <p class="small">This is a quotation, not a confirmed order. The seller confirms price, delivery and date before you pay anything.</p>
-    <p class="small">The robot is still a draft design that hasn't been built and tested yet, and it runs on lithium cells. The circuit board comes soldered and wired. The motors, face parts, switch and battery holder still have to be connected to it. Solder and tools aren't included. Fit the 3 A fuse as shown in the <a href="https://github.com/prasodium/balance-bot/blob/main/docs/wiring.md">wiring guide</a> before you use it, and charge the cells outside the robot. It isn't a toy for children under 3.</p>
+    <p class="small">First version, not built and tested yet. She runs on lithium cells: <a href="https://github.com/prasodium/balance-bot/blob/main/docs/wiring.md">fit the 3 A fuse</a> before use, and charge the cells outside the robot. Not for children under 3.</p>
     <p class="go" id="acts" hidden><button class="btn" id="send">Send my quotation</button><button class="btn plain" id="save">Save as PDF</button></p>
     <p class="screen" id="said" role="status"></p>
   </section>

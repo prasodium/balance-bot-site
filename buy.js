@@ -4,7 +4,6 @@ const sfx = name => dispatchEvent(new CustomEvent('sfx', { detail: name })); // 
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
 if (!open) $('#state').textContent = 'Orders aren\'t open yet. You can still make a quotation and save it, but nothing is sent to anyone.';
 $('#send').hidden = !open;
-if (SHOP.form) $('#privacy').textContent = `Your details stay in this browser until you press Send. Then they go to the seller through a form service, ${new URL(SHOP.form).hostname}. This page takes no payment.`;
 const ITEMS = PARTS.flatMap(g => g[2]), MAX = 20, tags = []; // tags: the price beside each part
 // The country decides the currency, the prices and the delivery. It is the same everywhere on the page: the switch at the top and the address below
 let land = chosenLand() || guessLand(), FULL, EXTRA, PRICE, PACK; const guessed = !chosenLand() && !!land, money = n => cash(n, land);
@@ -15,7 +14,7 @@ function reprice(l) {
   land = l; const t = terms(land); PRICE = t.price; FULL = ITEMS.reduce((a, p) => a + basePrice(p, land), 0); EXTRA = colorExtra(colors, land); PACK = PRICE + EXTRA;
   $('#now').textContent = money(PACK); $('#was').textContent = money(FULL + EXTRA); $('#was').setAttribute('aria-label', `Normal price ${money(FULL + EXTRA)}`); for (const [p, e] of tags) e.textContent = money(partPrice(p, colors, land));
   for (const r of document.querySelectorAll('[name=land]')) r.checked = r.value === land; if (land) $('#country').value = land;
-  $('#ship').textContent = `Sold only in ${Object.keys(LANDS).join(' and ')}. ` + (!land ? 'Choose your country above to see your price.' : t.delivery == null ? 'The seller confirms the delivery price before you pay.' : t.delivery ? `Delivery in ${land} is free from ${money(t.freeFrom)}, and ${money(t.delivery)} below that.` : `Delivery in ${land} is free.`);
+  $('#ship').textContent = `Sold only in ${Object.keys(LANDS).join(' and ')}. ` + (!land ? 'Choose your country above to see your price.' : t.delivery == null ? '' : t.delivery ? `Delivery in ${land} is free from ${money(t.freeFrom)}, and ${money(t.delivery)} below that.` : `Delivery in ${land} is free.`);
   $('#guess').hidden = !(guessed && !chosenLand());
 }
 reprice(land);

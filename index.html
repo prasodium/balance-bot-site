@@ -86,7 +86,6 @@
     <p class="go"><button class="btn" id="pushF">Push forward</button><button class="btn" id="pushB">Push back</button><button class="btn plain" id="power" aria-pressed="true">Switch off</button></p>
     <svg id="trace" viewBox="0 0 400 110" preserveAspectRatio="none" role="img" aria-label="Her tilt over the last six seconds"></svg>
     <p class="read"><span>Tilt <b id="tilt">0.0</b> degrees</span><span>Moved <b id="moved">0</b> cm</span></p>
-    <p class="small">A simplified sum that runs in your browser. The <a href="https://github.com/prasodium/balance-bot#start-the-simulator">full simulator</a> has real motor limits, sensor noise and the robot's own code.</p>
   </div>
 </section>
 
@@ -125,7 +124,6 @@
   </div>
   <h3>When she's meant to cut her motors</h3>
   <ul class="cuts"><li>She leans past 29 degrees</li><li>A wheel is blocked for a second</li><li>She speeds away for 0.6 seconds</li><li>She's picked up</li><li>The battery is low</li><li>The motion sensor stops answering</li></ul>
-  <p class="small">These cutoffs are written and tested in simulation. None has been tried on a real robot yet, so test each one yourself on the floor.</p>
 </section>
 
 <section class="three tall" id="colors" data-mode="paint">
@@ -147,7 +145,6 @@
     <div id="bstep" aria-live="polite"><h3 id="btitle"></h3><p id="btext"></p><p id="bcare"></p></div>
     <label class="slide" for="brange">Start<input type="range" id="brange" min="1" value="1" aria-label="Building step">Done</label>
     <p class="go"><button class="btn plain" id="bback">Back</button><button class="btn" id="bnext">Next</button><button class="btn plain" id="bplay" aria-pressed="false">Play all</button></p>
-    <p class="small"><a id="bmore" href="https://github.com/prasodium/balance-bot/blob/main/docs/build.md">Full instructions for this step</a>. Wiring isn't shown here. It's in the <a href="https://github.com/prasodium/balance-bot/blob/main/docs/wiring.md">wiring guide</a>, and someone qualified should check the battery part.</p>
   </div>
 </section>
 
@@ -177,7 +174,7 @@
   <p class="go"><a class="btn" href="https://github.com/prasodium">prasodium on GitHub</a><a class="btn plain" href="https://github.com/prasodium/balance-bot">Robot files</a><a class="btn plain" href="https://github.com/prasodium/balance-bot-site">Website code</a></p>
 </section>
 </main>
-<footer class="band black"><p>Balance bot</p><p><a href="https://github.com/prasodium/balance-bot">Robot files</a> <a href="#top">Back to the top</a></p><p class="small">3D view made with <a href="assets/vendor/three-LICENSE.txt">three.js</a>. Type: <a href="assets/fonts/Fredoka-LICENSE.txt">Fredoka</a> and <a href="assets/fonts/Figtree-LICENSE.txt">Figtree</a>.</p></footer>
+<footer class="band black"><p>Balance bot</p><p><a href="https://github.com/prasodium/balance-bot">Robot files</a> <a href="#top">Back to the top</a></p></footer>
 <noscript><style>#load{display:none}</style></noscript>
 <script type="module" src="motion.js"></script>
 <script type="module" src="sound.js"></script>

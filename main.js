@@ -275,7 +275,6 @@ async function start() {
   };
 
   // ---------- Building her step by step ----------
-  const GUIDE = Object.fromEntries('11-put-the-nuts-in-the-frame 12-put-two-nuts-in-the-cradle 13-lay-the-motors-in-the-cradle 14-screw-the-cradle-under-the-frame 15-push-the-wheels-onto-the-motors 16-click-in-the-power-switch 17-slide-the-board-in 19-fit-the-display-and-sensor-in-the-face 20-add-the-glasses-and-board-clips 21-add-the-button-and-light 24-plug-in-the-esp32 25-set-the-battery-holder-on-top 26-screw-on-the-face 27-put-in-the-cells-the-headband-and-the-strap 28-clip-on-the-bow 29-for-a-normal-car-put-the-casters-in-the-paws 30-fit-the-paws 31-check-it-before-the-first-run'.split(' ').map(a => [parseInt(a), a])); // headings of docs/build.md
   const all = name => Array.isArray(name) ? name.flatMap(all) : ids.filter(id => id === name || id.startsWith(name + '[')), vec = a => new THREE.Vector3(...a), HOLD = 1.5, BEAT = 1.3; // seconds before the first part moves, and for each move
   const mids = Object.fromEntries(ids.map(id => { const m = parts[id].mesh; m.updateMatrix(); return [id, parts[id].mid.clone().applyMatrix4(m.matrix)]; }));
   const steps = STEPS.map(s => ({ ...s, have: all(s.have), beats: s.add.map(b => b.map(([name, off, text, how]) => ({ ids: all(name), off: vec(off), text, turn: how === 'screw', slide: Array.isArray(how) ? vec(how) : null }))), end: HOLD + s.add.length * BEAT }));
@@ -294,7 +293,7 @@ async function start() {
     make.n = clamp(n, 0, last1); make.t = still.matches ? 99 : 0; make.beat = 0; make.auto = auto; make.yaw = look.yaw; make.pitch = look.pitch; const s = steps[make.n];
     $('#bcount').textContent = `Step ${make.n + 1} of ${steps.length}: ${s.part.toLowerCase()}`; $('#btitle').textContent = s.title; $('#btext').textContent = s.text; $('#bcare').textContent = s.care || ''; $('#bcare').hidden = !s.care;
     $('#brange').value = make.n + 1; $('#bback').disabled = !make.n; $('#bnext').textContent = make.n === last1 ? 'Start again' : 'Next'; $('#bplay').textContent = auto ? 'Pause' : 'Play all'; $('#bplay').setAttribute('aria-pressed', auto);
-    $('#bmore').href = 'https://github.com/prasodium/balance-bot/blob/main/docs/build.md#' + GUIDE[s.guide]; drawn = '';
+    drawn = '';
   };
   $('#brange').max = steps.length; $('#brange').oninput = e => { go(e.target.value - 1); sfx('slide:' + e.target.value * 3); }; $('#bback').onclick = () => go(make.n - 1); $('#bnext').onclick = () => go(make.n === last1 ? 0 : make.n + 1);
   $('#bplay').onclick = () => { if (make.auto) { make.auto = false; $('#bplay').textContent = 'Play all'; $('#bplay').setAttribute('aria-pressed', false); } else go(make.n === last1 ? 0 : make.n, true); }; go(0);
