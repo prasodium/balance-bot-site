@@ -1,26 +1,54 @@
-import { FILAMENT, PRINTED, SHOP, loadColors, colorName } from './shop.js';
+import { ELECTRONICS, FILAMENT, NOT_INCLUDED, PARTS, PRINTED, SHOP, loadColors, colorName } from './shop.js';
 const $ = q => document.querySelector(q), f = $('#f'), open = !!(SHOP.form || SHOP.email), colors = loadColors(); let quote = null;
-const money = n => n == null ? 'To be confirmed' : new Intl.NumberFormat(undefined, { style: 'currency', currency: SHOP.currency, maximumFractionDigits: 2 }).format(n);
+const money = n => n == null ? 'To be confirmed' : new Intl.NumberFormat(undefined, { style: 'currency', currency: SHOP.currency, maximumFractionDigits: 0 }).format(n);
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
 if (!open) $('#state').textContent = 'Orders aren\'t open yet. You can still make a quotation and save it, but nothing is sent to anyone.';
 $('#send').hidden = !open;
 if (SHOP.form) $('#privacy').textContent = `Your details stay in this browser until you press Send. Then they go to the seller through a form service, ${new URL(SHOP.form).hostname}. This page takes no payment.`;
+const ITEMS = PARTS.flatMap(g => g[2]), FULL = ITEMS.reduce((a, p) => a + p[2], 0), MAX = 20;
+$('#now').textContent = money(SHOP.price); $('#was').textContent = money(FULL); $('#was').setAttribute('aria-label', `Normal price ${money(FULL)}`);
+$('#elec').append(...ELECTRONICS.map(t => el('li', t))); $('#not').append(...NOT_INCLUDED.map(t => el('li', t)));
+for (const [title, about, list] of PARTS) {
+  const g = document.createElement('fieldset'); g.append(el('legend', title), Object.assign(el('p', about), { className: 'small' }));
+  for (const [id, name, price, what] of list) {
+    const row = document.createElement('div'), text = document.createElement('span'), step = document.createElement('span'), n = Object.assign(document.createElement('input'), { type: 'number', id: 'n-' + id, min: 0, max: MAX, value: 0, inputMode: 'numeric' });
+    n.setAttribute('aria-label', `How many: ${name}`); text.append(el('b', name)); if (what) text.append(Object.assign(el('span', what), { className: 'small' }));
+    const b = (t, d, say) => { const x = Object.assign(el('button', t), { type: 'button' }); x.setAttribute('aria-label', `${say} ${name}`); x.onclick = () => { n.value = count(id) + d; n.value = count(id); changed(); }; return x; };
+    step.className = 'step'; step.append(b('\u2212', -1, 'Remove one'), n, b('+', 1, 'Add one')); row.className = 'part'; row.append(text, Object.assign(el('span', money(price)), { className: 'cost' }), step); g.append(row);
+  }
+  $('#parts').append(g);
+}
+const whole = (v, low) => Math.min(MAX, Math.max(low, Math.floor(+v) || low)), count = id => whole($('#n-' + id).value, 0);
+const byParts = () => f.elements.mode.value === 'parts';
+// Coming back from the color picker keeps what was chosen
+try { const c = JSON.parse(sessionStorage.getItem('cart')); if (c) { f.elements.mode.value = c.mode === 'parts' ? 'parts' : 'package'; $('#qty').value = whole(c.qty, 1); for (const p of ITEMS) $('#n-' + p[0]).value = whole(c.n?.[p[0]], 0); } } catch { }
 PRINTED.forEach((p, i) => { const li = document.createElement('li'), d = document.createElement('i'); d.style.background = FILAMENT[colors[i]] || colors[i]; li.append(d, `${p[0]}: ${colorName(colors[i])}`); $('#dots').append(li); });
 
+// Colors that matter for what is chosen
+const tints = () => PRINTED.map((p, i) => i).filter(i => !byParts() || ITEMS.some(p => p[4] === i && count(p[0])));
 function draw() {
-  const n = clampQty(), item = SHOP.price == null ? null : SHOP.price * n, sum = item == null || SHOP.delivery == null ? null : item + SHOP.delivery;
-  const rows = [[`${n} x balance bot, in your colors`, money(item)], ['Delivery', SHOP.delivery === 0 ? 'Free' : money(SHOP.delivery)], ['Total', money(sum)]];
-  $('#rows').replaceChildren(...rows.map(([a, b], i) => { const r = document.createElement('tr'); if (i === 2) r.className = 'sum'; r.append(el('td', a), el('td', b)); return r; })); return rows;
+  const parts = byParts(), rows = []; let sum = 0;
+  if (parts) {
+    for (const [id, name, price] of ITEMS) { const n = count(id); if (n) { rows.push([`${n} x ${name}`, money(n * price)]); sum += n * price; } }
+    // One of everything is the full package, so it gets the package price
+    const sets = Math.min(...ITEMS.map(p => count(p[0]))); if (sets) { const off = sets * (FULL - SHOP.price); rows.push([`${sets} x full package discount`, '\u2212' + money(off)]); sum -= off; }
+  } else { const n = whole($('#qty').value, 1); rows.push([`${n} x full package, normal price`, money(n * FULL)], ['Package discount', '\u2212' + money(n * (FULL - SHOP.price))]); sum = n * SHOP.price; }
+  if (!rows.length) rows.push(['Nothing chosen yet', money(0)]);
+  rows.push(['Delivery', SHOP.delivery === 0 ? 'Free' : money(SHOP.delivery)], [SHOP.delivery == null ? 'Total without delivery' : 'Total', money(sum + (SHOP.delivery ?? 0))]);
+  $('#rows').replaceChildren(...rows.map(([a, b], i) => { const r = document.createElement('tr'); if (i === rows.length - 1) r.className = 'sum'; r.append(el('td', a), el('td', b)); return r; }));
+  $('#parts').hidden = !parts; $('#many').hidden = parts; $('#qty').disabled = parts; const t = tints(); $('#tint').hidden = !t.length; [...$('#dots').children].forEach((li, i) => li.hidden = !t.includes(i));
+  const first = $('#n-' + ITEMS[0][0]); first.setCustomValidity(parts && !ITEMS.some(p => count(p[0])) ? 'Choose at least one part.' : '');
+  try { sessionStorage.setItem('cart', JSON.stringify({ mode: f.elements.mode.value, qty: $('#qty').value, n: Object.fromEntries(ITEMS.map(p => [p[0], count(p[0])])) })); } catch { }
+  return rows;
 }
-const clampQty = () => Math.min(20, Math.max(1, Math.floor(+$('#qty').value) || 1));
 draw();
 // A quotation that no longer matches the form must not be sent
-f.oninput = () => { draw(); if (quote) { quote = null; $('#acts').hidden = true; $('#who').replaceChildren(); $('#meta').textContent = 'You changed something. Press "Make my quotation" again.'; $('#said').textContent = ''; } };
+const changed = f.oninput = () => { draw(); if (quote) { quote = null; $('#acts').hidden = true; $('#who').replaceChildren(); $('#meta').textContent = 'You changed something. Press "Make my quotation" again.'; $('#said').textContent = ''; } };
 f.onsubmit = e => {
   e.preventDefault(); const d = Object.fromEntries(new FormData(f)); for (const k in d) d[k] = d[k].trim();
   const now = new Date(), day = t => t.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }), end = new Date(now); end.setDate(end.getDate() + SHOP.validDays);
   const p2 = x => String(x).padStart(2, '0'), id = `BB-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4, '0').toUpperCase()}`;
-  const who = [['Name', d.name], ['Phone', d.phone], ['Email', d.email], ['Address', [d.address, [d.city, d.state, d.postcode].filter(Boolean).join(', '), d.country].join('\n')], ['Colors', PRINTED.map((p, i) => `${p[0]}: ${colorName(colors[i])}`).join('\n')], ...(d.note ? [['Note', d.note]] : [])], rows = draw();
+  const who = [['Name', d.name], ['Phone', d.phone], ['Email', d.email], ['Address', [d.address, [d.city, d.state, d.postcode].filter(Boolean).join(', '), d.country].join('\n')], ...(tints().length ? [['Colors', tints().map(i => `${PRINTED[i][0]}: ${colorName(colors[i])}`).join('\n')]] : []), ...(d.note ? [['Note', d.note]] : [])], rows = draw();
   $('#meta').textContent = `${id}, made ${day(now)}, counts until ${day(end)}.`; $('#who').replaceChildren(...who.flatMap(([a, b]) => [el('dt', a), el('dd', b)])); $('#acts').hidden = false; $('#said').textContent = '';
   quote = { id, email: d.email, text: [`Quotation ${id}`, `Made ${day(now)}, counts until ${day(end)}`, '', ...rows.map(r => r.join(': ')), '', ...who.map(([a, b]) => `${a}:${b.includes('\n') ? '\n' : ' '}${b}`)].join('\n') };
   $('#sheet').focus({ preventScroll: true }); $('#sheet').scrollIntoView({ block: innerWidth > 900 ? 'nearest' : 'start' });

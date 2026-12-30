@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Buy a balance bot</title>
-<meta name="description" content="Choose your colors, fill in your details and get a quotation for a balance bot.">
+<meta name="description" content="Buy all the parts for a balance bot, or only the ones you need. Choose your colors and get a quotation.">
 <meta name="theme-color" content="#ffb0cd">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -12,12 +12,20 @@
 <body class="shop">
 <header><a class="brand" href="index.html">Balance bot</a><nav aria-label="Sections"><a class="buy" href="index.html#colors">Colors</a><a class="git" href="https://github.com/prasodium/balance-bot">GitHub</a></nav></header>
 <main class="band">
-  <div class="top"><h1>Get your own</h1><p id="state">Fill in your details and your quotation appears here. Nothing is sent until you press Send.</p></div>
+  <div class="top"><h1>Get your own</h1><p id="state">Take the full package or only the parts you need. Nothing is sent until you press Send.</p></div>
   <form id="f">
+    <h2>What you want</h2>
+    <fieldset class="pick"><legend class="hide">Package or parts</legend>
+      <label><input type="radio" name="mode" value="package" checked><span><b>Full package</b><span class="small">Every part below, for one robot. You put her together.</span></span><span class="cost"><b id="now"></b><s id="was"></s></span></label>
+      <label><input type="radio" name="mode" value="parts"><span><b>Choose parts</b><span class="small">Only what you need.</span></span></label>
+    </fieldset>
+    <label id="many">How many packages<input id="qty" name="qty" type="number" min="1" max="20" value="1" required inputmode="numeric"></label>
+    <div id="parts" hidden></div>
+    <details><summary>What's in the electronics set</summary><ul id="elec"></ul></details>
+    <details open><summary>Not included: get these yourself</summary><ul id="not"></ul><p class="small">Don't run her without the fuses. The Type-C charging module isn't in the wiring guide yet. Until it is, charge the cells outside her, in an 18650 charger.</p></details>
+    <div id="tint"><b>Her colors</b><ul class="dots" id="dots"></ul><p class="small" style="margin:8px 0 0"><a href="index.html#colors">Change her colors</a></p></div>
     <h2>Your details</h2>
-    <div><b>Her colors</b><ul class="dots" id="dots"></ul><p class="small" style="margin:8px 0 0"><a href="index.html#colors">Change her colors</a></p></div>
-    <label class="half">How many<input id="qty" name="qty" type="number" min="1" max="20" value="1" required inputmode="numeric"></label>
-    <label class="half">Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="20" pattern="[0-9+ ()\-]+" title="Digits, spaces and + only"></label>
+    <label>Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="20" pattern="[0-9+ ()\-]+" title="Digits, spaces and + only"></label>
     <label>Name<input id="name" name="name" autocomplete="name" required maxlength="80"></label>
     <label>Email<input id="mail" name="email" type="email" autocomplete="email" required maxlength="120"></label>
     <label>Address<textarea id="street" name="address" autocomplete="street-address" required maxlength="300"></textarea></label>
@@ -34,7 +42,7 @@
     <dl id="who"></dl>
     <table><thead><tr><th scope="col">Item</th><th scope="col">Amount</th></tr></thead><tbody id="rows"></tbody></table>
     <p class="small">This is a quotation, not a confirmed order. The seller confirms price, delivery and date before you pay anything.</p>
-    <p class="small">She is still a draft design that hasn't been built and tested yet, and she runs on lithium cells. She isn't a toy for children under 3.</p>
+    <p class="small">The robot is still a draft design that hasn't been built and tested yet, and it runs on lithium cells. It isn't a toy for children under 3.</p>
     <p class="go" id="acts" hidden><button class="btn" id="send">Send my quotation</button><button class="btn plain" id="save">Save as PDF</button></p>
     <p class="screen" id="said" role="status"></p>
   </section>

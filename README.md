@@ -37,6 +37,9 @@ In `main.js`, `MOVES` says how far each part travels and in which step, and `VIE
 
 Everything about selling is in `shop.js`: the filament colors, the price, the delivery cost, and how a quotation reaches you.
 
+- `price`: the full package. `PARTS`: what people can buy, with prices. One of everything adds up to the normal price, and whoever picks one of everything gets the package price.
+- Printed parts are sold one by one, wheels and casters in pairs, and electronics only as a complete set.
+- `NOT_INCLUDED`: what buyers must get themselves. Keep the fuses on it for as long as they aren't in the set.
 - `form`: the address of a form service that sends you mail. Your own email address stays hidden.
 - `email`: opens the buyer's own mail app with the quotation filled in. Everyone can see this address.
 
