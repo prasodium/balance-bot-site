@@ -39,13 +39,14 @@ PRINTED.forEach((p, i) => { const li = document.createElement('li'), d = documen
 // Colors that matter for what is chosen
 const tints = () => PRINTED.map((p, i) => i).filter(i => !byParts() || ITEMS.some(p => p[4] === i && count(p[0])));
 function draw() {
-  const parts = byParts(), rows = []; let sum = 0;
+  const parts = byParts(), rows = []; let sum = 0, packs = 0; // packs: full packages in this order
   if (parts) {
     for (const p of ITEMS) { const n = count(p[0]), price = partPrice(p, colors, land); if (n) { rows.push([`${n} x ${p[1]}${isExtra(p, colors) ? `, ${colors[p[4]].toLowerCase()}` : ''}`, money(n * price)]); sum += n * price; } }
     // One of everything is the full package, so it gets the package price
-    const sets = Math.min(...ITEMS.map(p => count(p[0]))); if (sets) { const off = sets * (FULL - PRICE); rows.push([`${sets} x full package discount`, '\u2212' + money(off)]); sum -= off; }
-  } else { const n = whole($('#qty').value, 1); rows.push([`${n} x full package, normal price`, money(n * FULL)], ...(EXTRA ? [[`Color parts, ${COLOR_EXTRA * 100}% extra`, money(n * EXTRA)]] : []), ['Package discount', '\u2212' + money(n * (FULL - PRICE))]); sum = n * PACK; }
-  const full = sum; if (coupon && sum) { const off = couponOff(coupon, sum, land); rows.push([`Coupon ${coupon.code}${Array.isArray(coupon.off) ? '' : `, ${+(coupon.off * 100).toFixed(1)}% off`}`, '\u2212' + money(off)]); sum -= off; $('#codesaid').textContent = `Applied: ${money(off)} off.`; } else if (coupon) $('#codesaid').textContent = 'Applied. The discount shows when you choose something.';
+    const sets = Math.min(...ITEMS.map(p => count(p[0]))); packs = sets; if (sets) { const off = sets * (FULL - PRICE); rows.push([`${sets} x full package discount`, '\u2212' + money(off)]); sum -= off; }
+  } else { const n = whole($('#qty').value, 1); rows.push([`${n} x full package, normal price`, money(n * FULL)], ...(EXTRA ? [[`Color parts, ${COLOR_EXTRA * 100}% extra`, money(n * EXTRA)]] : []), ['Package discount', '\u2212' + money(n * (FULL - PRICE))]); sum = n * PACK; packs = n; }
+  const full = sum, on = !coupon?.pack ? sum : coupon.pack === land ? packs * PRICE : 0; // on: what the coupon counts for
+  if (coupon && on) { const off = couponOff(coupon, on, land); rows.push([`Coupon ${coupon.code}${Array.isArray(coupon.off) ? '' : `, ${+(coupon.off * 100).toFixed(1)}% off`}`, '\u2212' + money(off)]); sum -= off; $('#codesaid').textContent = `Applied: ${money(off)} off.`; } else if (coupon && sum) $('#codesaid').textContent = `No discount here: this code is only for the full package in ${coupon.pack}.`; else if (coupon) $('#codesaid').textContent = 'Applied. The discount shows when you choose something.';
   const none = !rows.length, t = terms(land), ship = none ? 0 : !land || t.delivery == null ? null  : full >= t.freeFrom ? 0 : t.delivery;
   if (none) rows.push(['Nothing chosen yet', money(0)]);
   if (!none) rows.push(['Delivery', ship === 0 ? 'Free' : land ? money(ship) : 'Choose your country']); rows.push([ship == null ? 'Total without delivery' : 'Total', money(sum + (ship ?? 0))]);
