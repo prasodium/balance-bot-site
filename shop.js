@@ -24,7 +24,7 @@ export const SHOP = {
 // pack: 'India' = only on the price of the full package there, not on color extras, loose parts or the other country
 // The discount is on what is bought, not on delivery
 export const COUPONS = {
-  '010b07566c913f5960df0d2d27187b719c693c783318b425394d7491b88c802f': { off: .092, pack: 'India' },
+  '010b07566c913f5960df0d2d27187b719c693c783318b425394d7491b88c802f': { off: .092, pack: 'India', until: '2027-01-31' },
 };
 const day = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const cleanCode = t => t.replace(/\s/g, '').toUpperCase();
